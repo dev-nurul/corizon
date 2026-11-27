@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function email() { return request.auth.token.email.lower(); }
+    // Keep in sync with NEXT_PUBLIC_SUPER_ADMINS
+    function isSuper() { return signedIn() && email() in ['mujhahid@corizon24.com']; }
+    function staffDoc() { return /databases/$(database)/documents/admins/$(email()); }
+    function isStaff() { return isSuper() || (signedIn() && exists(staffDoc())); }
+    function isAdmin() { return isSuper() || (signedIn() && exists(staffDoc()) && get(staffDoc()).data.role == 'admin'); }
+
+    function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    match /news/{id} {
+      allow read: if true;
+      allow create, update: if isStaff()
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 400;
+      allow delete: if isStaff();
+      // Public engagement counters (views / reactions) — one field at a time, +1 only.
+      allow update: if onlyChanged(['views']) && request.resource.data.views == resource.data.get('views', 0) + 1;
+      allow update: if onlyChanged(['reactions'])
+        && request.resource.data.reactions.diff(resource.data.get('reactions', {})).affectedKeys().size() == 1;
+
+      match /comments/{cid} {
+        allow read: if true;
+        allow write: if isStaff();
+      }
+    }
+
+    match /siteSettings/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /ads/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+      allow update: if onlyChanged(['clicks']) && request.resource.data.clicks == resource.data.get('clicks', 0) + 1;
+    }
+
+    match /pages/{slug} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /reporters/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    match /media/{id} {
+      allow read, write: if isStaff();
+    }
+
+    match /admins/{e} {
+      allow read: if isAdmin() || (signedIn() && email() == e);
+      allow write: if isAdmin();
+    }
+  }
+}
