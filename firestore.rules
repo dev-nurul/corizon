@@ -33,6 +33,12 @@ service cloud.firestore {
     match /siteSettings/{doc} {
       allow read: if true;
       allow write: if isAdmin();
+      // Editors may arrange the homepage and breaking ticker, nothing else.
+      allow update: if doc == 'global' && isStaff() && onlyChanged([
+        'leadArticleId', 'topStoryIds', 'homeSections', 'latestCount',
+        'tickerEnabled', 'tickerMode', 'tickerLabel', 'tickerItems', 'tickerIncludeBreakingArticles',
+        'announcement', 'announcementUrl', 'updatedAt'
+      ]);
     }
 
     match /ads/{id} {
