@@ -22,18 +22,6 @@ export default async function HomePage() {
   const [data, latest] = await Promise.all([getSiteData(), listLatest(150)]);
   const { settings, categories } = data;
   const sections = settings.homeSections.filter((s) => s.enabled);
-
-  // Fetch extra stories for category sections that are thin in the recent window.
-  const catNeeds = sections.filter((s) => s.kind === 'category' && s.category);
-  const catLists = new Map<string, ArticleListItem[]>();
-  await Promise.all(
-    catNeeds.map(async (s) => {
-      const need = s.count || 5;
-      const inMem = latest.filter((a) => a.category === s.category);
-      catLists.set(s.category!, inMem.length >= need ? inMem : await listByCategory(s.category!, need + 2));
-    }),
-  );
-
   const { lead, top, used } = pickLead(latest.filter((a) => a.type !== 'video' || a.lead), settings);
   const breaking = latest.filter((a) => a.breaking).slice(0, 10).map((a) => ({ id: a.id, text: a.title, url: articleHref(a) }));
 
@@ -48,6 +36,17 @@ export default async function HomePage() {
       </>
     );
   }
+
+  // Fetch extra stories for category sections that are thin in the recent window.
+  const catNeeds = sections.filter((s) => s.kind === 'category' && s.category);
+  const catLists = new Map<string, ArticleListItem[]>();
+  await Promise.all(
+    catNeeds.map(async (s) => {
+      const need = s.count || 5;
+      const inMem = latest.filter((a) => a.category === s.category);
+      catLists.set(s.category!, inMem.length >= need ? inMem : await listByCategory(s.category!, need + 2));
+    }),
+  );
 
   const C = (slug: string) => catName(categories, slug);
 

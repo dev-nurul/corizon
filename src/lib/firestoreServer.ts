@@ -138,11 +138,11 @@ async function fetchLatest(limit: number): Promise<ArticleListItem[]> {
     return toList(rows).sort((a, b) => b.publishedAt - a.publishedAt).slice(0, limit);
   } catch (e) {
     console.error('[firestore] latest by createdAt failed', e);
-    return [];
+    throw e;
   }
 }
 
-export const listLatest = unstable_cache(fetchLatest, ['news-latest-v2'], { revalidate: REVALIDATE, tags: ['news'] });
+export const listLatest = unstable_cache(fetchLatest, ['news-latest-v3'], { revalidate: REVALIDATE, tags: ['news'] });
 
 async function fetchByField(field: 'category' | 'district' | 'upazila' | 'tags' | 'type', value: string, limit: number, offset: number): Promise<ArticleListItem[]> {
   const op = field === 'tags' ? 'ARRAY_CONTAINS' : 'EQUAL';
