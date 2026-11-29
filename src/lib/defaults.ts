@@ -83,7 +83,7 @@ export const DEFAULT_HOME_SECTIONS: HomeSection[] = [
 ];
 
 export const DEFAULT_SETTINGS: SiteSettings = {
-  siteName: 'কোরিজন২৪',
+  siteName: 'করিজন২৪',
   siteNameEn: 'CORiZON24',
   tagline: 'দৃষ্টির বাহিরের সত্য',
   since: '2025',
@@ -119,8 +119,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   phone: '',
   email: 'info@corizon24.com',
   adEmail: 'ads@corizon24.com',
-  footerText: 'কোরিজন২৪ একটি স্বাধীন অনলাইন সংবাদমাধ্যম — নিরপেক্ষ খবর ও সত্য উদ্‌ঘাটনে প্রতিশ্রুতিবদ্ধ।',
-  copyright: '© কোরিজন২৪। সর্বস্বত্ব সংরক্ষিত।',
+  footerText: 'করিজন২৪ একটি স্বাধীন অনলাইন সংবাদমাধ্যম — নিরপেক্ষ খবর ও সত্য উদ্‌ঘাটনে প্রতিশ্রুতিবদ্ধ।',
+  copyright: '© করিজন২৪। সর্বস্বত্ব সংরক্ষিত।',
   facebookUrl: '',
   youtubeUrl: '',
   twitterUrl: '',
@@ -135,9 +135,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   swgProductId: 'CAow87jIDA:openaccess',
   headScript: '',
 
-  seoTitle: 'কোরিজন২৪ | দৃষ্টির বাহিরের সত্য',
-  seoDescription: 'কোরিজন২৪ — বাংলাদেশের নির্ভরযোগ্য অনলাইন সংবাদমাধ্যম। বাংলাদেশ, রাজনীতি, সারাদেশ, আন্তর্জাতিক, অর্থনীতি, খেলাধুলা, বিনোদনসহ সর্বশেষ খবর।',
-  seoKeywords: 'বাংলা খবর, বাংলাদেশ সংবাদ, কোরিজন২৪, Corizon24, সর্বশেষ খবর',
+  seoTitle: 'করিজন২৪ | দৃষ্টির বাহিরের সত্য',
+  seoDescription: 'করিজন২৪ — বাংলাদেশের নির্ভরযোগ্য অনলাইন সংবাদমাধ্যম। বাংলাদেশ, রাজনীতি, সারাদেশ, আন্তর্জাতিক, অর্থনীতি, খেলাধুলা, বিনোদনসহ সর্বশেষ খবর।',
+  seoKeywords: 'বাংলা খবর, বাংলাদেশ সংবাদ, করিজন২৪, Corizon24, সর্বশেষ খবর',
   ogImage: '/logo.png',
 
   updatedAt: 0,

@@ -277,7 +277,7 @@ function Shell({ user, role }: { user: User; role: 'admin' | 'editor' }) {
   else screen = <Dashboard />;
 
   const Sidebar = (
-    <nav className="flex h-full flex-col">
+    <nav className="flex h-full flex-col text-white">
       <div className="flex items-center gap-2.5 px-5 py-4">
         <img src="/logo-header.png" alt="" width={36} height={36} className="h-9 w-9" />
         <div className="leading-tight">
@@ -330,7 +330,7 @@ function Shell({ user, role }: { user: User; role: 'admin' | 'editor' }) {
     <Store.Provider value={store}>
       <div className="min-h-screen bg-[#f5f5f3] text-[#1d1d1f]">
         {/* Desktop sidebar */}
-        <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] bg-[#18181b] lg:block">{Sidebar}</aside>
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] bg-[#18181b] text-white lg:block">{Sidebar}</aside>
 
         {/* Mobile top bar */}
         <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-[#e5e5e5] bg-white px-3 lg:hidden">
@@ -350,7 +350,7 @@ function Shell({ user, role }: { user: User; role: 'admin' | 'editor' }) {
         {drawer && (
           <div className="fixed inset-0 z-50 lg:hidden">
             <div className="absolute inset-0 bg-black/50" onClick={() => setDrawer(false)} />
-            <aside className="absolute inset-y-0 left-0 w-[270px] bg-[#18181b] shadow-xl">
+            <aside className="absolute inset-y-0 left-0 w-[270px] bg-[#18181b] text-white shadow-xl">
               <button onClick={() => setDrawer(false)} className="absolute right-2 top-3 rounded-lg p-2 text-white/70" aria-label="বন্ধ">
                 <X className="h-5 w-5" />
               </button>

@@ -77,7 +77,7 @@ export function normalizeSettings(d: Record<string, any> | null | undefined): Si
   }
   // Legacy values from the previous site
   if (!d?.tagline || d.tagline === 'সংযুক্ত বিশ্বের জন্য স্বাধীন সাংবাদিকতা') s.tagline = DEFAULT_SETTINGS.tagline;
-  if (!d?.siteName || ['করিজন২৪', 'CORIZON CHRONICLE'].includes(d.siteName)) s.siteName = DEFAULT_SETTINGS.siteName;
+  if (!d?.siteName || ['কোরিজন২৪', 'CORIZON CHRONICLE'].includes(d.siteName)) s.siteName = DEFAULT_SETTINGS.siteName;
   s.homeSections = Array.isArray(d?.homeSections) && d!.homeSections.length ? d!.homeSections : DEFAULT_HOME_SECTIONS;
   s.tickerItems = Array.isArray(d?.tickerItems) ? d!.tickerItems : [];
   s.topStoryIds = Array.isArray(d?.topStoryIds) ? d!.topStoryIds : [];

@@ -111,11 +111,20 @@ async function fetchLatest(limit: number): Promise<ArticleListItem[]> {
     const rows = await runQuery({
       from: [{ collectionId: 'news' }],
       select,
-      where: { fieldFilter: { field: { fieldPath: 'publishedAt' }, op: 'LESS_THAN_OR_EQUAL', value: { timestampValue: nowIso } } },
+      where: {
+        compositeFilter: {
+          op: 'AND',
+          filters: [
+            { fieldFilter: { field: { fieldPath: 'status' }, op: 'EQUAL', value: { stringValue: 'published' } } },
+            { fieldFilter: { field: { fieldPath: 'publishedAt' }, op: 'LESS_THAN_OR_EQUAL', value: { timestampValue: nowIso } } },
+          ],
+        },
+      },
       orderBy: [{ field: { fieldPath: 'publishedAt' }, direction: 'DESCENDING' }],
       limit,
     });
-    if (rows.length > 0) return toList(rows);
+    const articles = toList(rows);
+    if (articles.length > 0) return articles;
   } catch (e) {
     console.error('[firestore] latest by publishedAt failed', e);
   }
@@ -126,7 +135,7 @@ async function fetchLatest(limit: number): Promise<ArticleListItem[]> {
       orderBy: [{ field: { fieldPath: 'createdAt' }, direction: 'DESCENDING' }],
       limit,
     });
-    return toList(rows);
+    return toList(rows).sort((a, b) => b.publishedAt - a.publishedAt).slice(0, limit);
   } catch (e) {
     console.error('[firestore] latest by createdAt failed', e);
     return [];

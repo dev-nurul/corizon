@@ -8,9 +8,9 @@ import type { StaticPage } from '../../types';
 import { renderMarkdown } from '../../lib/markdown';
 
 const STARTERS: Omit<StaticPage, 'updatedAt'>[] = [
-  { slug: 'about', title: 'আমাদের সম্পর্কে', content: 'কোরিজন২৪ একটি স্বাধীন অনলাইন সংবাদমাধ্যম।\n\n## আমাদের লক্ষ্য\n\nনিরপেক্ষ, তথ্যনির্ভর ও দায়িত্বশীল সাংবাদিকতা।', showInFooter: true, order: 1 },
+  { slug: 'about', title: 'আমাদের সম্পর্কে', content: 'করিজন২৪ একটি স্বাধীন অনলাইন সংবাদমাধ্যম।\n\n## আমাদের লক্ষ্য\n\nনিরপেক্ষ, তথ্যনির্ভর ও দায়িত্বশীল সাংবাদিকতা।', showInFooter: true, order: 1 },
   { slug: 'contact', title: 'যোগাযোগ', content: 'সংবাদ, মতামত বা অভিযোগের জন্য আমাদের সাথে যোগাযোগ করুন।\n\nইমেইল: info@corizon24.com', showInFooter: true, order: 2 },
-  { slug: 'advertise', title: 'বিজ্ঞাপন দিন', content: 'কোরিজন২৪-এ বিজ্ঞাপন দিতে যোগাযোগ করুন: ads@corizon24.com', showInFooter: true, order: 3 },
+  { slug: 'advertise', title: 'বিজ্ঞাপন দিন', content: 'করিজন২৪-এ বিজ্ঞাপন দিতে যোগাযোগ করুন: ads@corizon24.com', showInFooter: true, order: 3 },
   { slug: 'privacy', title: 'গোপনীয়তা নীতি', content: 'আমরা পাঠকের ব্যক্তিগত তথ্যের গোপনীয়তা রক্ষায় প্রতিশ্রুতিবদ্ধ।', showInFooter: true, order: 4 },
   { slug: 'terms', title: 'ব্যবহারের শর্তাবলি', content: 'এই সাইটের কনটেন্ট অনুমতি ছাড়া পুনঃপ্রকাশ করা যাবে না।', showInFooter: true, order: 5 },
 ];

@@ -470,7 +470,7 @@ export default function ArticleEditor({ id }: { id: string | null }) {
                   <textarea rows={3} className="admin-input" value={a.imageCaption} onChange={(e) => set('imageCaption', e.target.value)} placeholder="ছবিতে কী দেখা যাচ্ছে" />
                 </Field>
                 <Field label="ছবির ক্রেডিট">
-                  <input className="admin-input" value={a.imageCredit} onChange={(e) => set('imageCredit', e.target.value)} placeholder="যেমন: কোরিজন২৪ / সংগৃহীত" />
+                  <input className="admin-input" value={a.imageCredit} onChange={(e) => set('imageCredit', e.target.value)} placeholder="যেমন: করিজন২৪ / সংগৃহীত" />
                 </Field>
                 <Field label="ভিডিও লিংক (YouTube)" hint={a.type === 'video' ? 'ভিডিও ধরনের সংবাদে ছবির জায়গায় প্লেয়ার দেখাবে' : 'দিলে ছবির জায়গায় ভিডিও দেখাবে'}>
                   <input className="admin-input" value={a.videoUrl} onChange={(e) => set('videoUrl', e.target.value.trim())} placeholder="https://youtube.com/watch?v=…" inputMode="url" />

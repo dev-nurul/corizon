@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'কোরিজন২৪ — দৃষ্টির বাহিরের সত্য',
+    name: 'করিজন২৪ — দৃষ্টির বাহিরের সত্য',
     short_name: 'Corizon24',
     description: 'বাংলাদেশের নির্ভরযোগ্য অনলাইন সংবাদমাধ্যম',
     lang: 'bn',
