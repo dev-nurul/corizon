@@ -4,9 +4,11 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MapPin } from 'lucide-react';
 import { DIVISIONS, UPAZILAS, FOCUS_UPAZILAS } from '../../lib/districts';
+import { Tx, useT } from './SiteProvider';
 
 export default function LocalFilter({ district, upazila }: { district: string; upazila: string }) {
   const router = useRouter();
+  const t = useT();
   const [d, setD] = useState(district);
   const [u, setU] = useState(upazila);
   const ups = UPAZILAS[d] || [];
@@ -22,7 +24,7 @@ export default function LocalFilter({ district, upazila }: { district: string; u
     <div className="mb-6 rounded-lg border border-line bg-soft p-3 md:p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <label className="flex-1">
-          <span className="mb-1 block text-[13px] font-semibold text-ink-2">জেলা</span>
+          <span className="mb-1 block text-[13px] font-semibold text-ink-2"><Tx>জেলা</Tx></span>
           <select
             value={d}
             onChange={(e) => {
@@ -32,9 +34,9 @@ export default function LocalFilter({ district, upazila }: { district: string; u
             }}
             className="h-11 w-full rounded-md border border-line-2 bg-white px-3 text-[15px]"
           >
-            <option value="">সব জেলা</option>
+            <option value="">{t('সব জেলা')}</option>
             {DIVISIONS.map((div) => (
-              <optgroup key={div.name} label={`${div.name} বিভাগ`}>
+              <optgroup key={div.name} label={div.name}>
                 {div.districts.map((x) => (
                   <option key={x} value={x}>{x}</option>
                 ))}
@@ -43,7 +45,7 @@ export default function LocalFilter({ district, upazila }: { district: string; u
           </select>
         </label>
         <label className="flex-1">
-          <span className="mb-1 block text-[13px] font-semibold text-ink-2">উপজেলা</span>
+          <span className="mb-1 block text-[13px] font-semibold text-ink-2"><Tx>উপজেলা</Tx></span>
           <select
             value={u}
             disabled={!ups.length}
@@ -53,7 +55,7 @@ export default function LocalFilter({ district, upazila }: { district: string; u
             }}
             className="h-11 w-full rounded-md border border-line-2 bg-white px-3 text-[15px] disabled:opacity-50"
           >
-            <option value="">{ups.length ? 'সব উপজেলা' : 'জেলা নির্বাচন করুন'}</option>
+            <option value="">{ups.length ? t('সব উপজেলা') : t('জেলা নির্বাচন করুন')}</option>
             {ups.map((x) => (
               <option key={x} value={x}>{x}</option>
             ))}

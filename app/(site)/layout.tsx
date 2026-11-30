@@ -1,5 +1,5 @@
 import Script from 'next/script';
-import { getSiteData } from '../../src/lib/firestoreServer';
+import { getSite } from '../../src/lib/lang';
 import { SITE_URL } from '../../src/lib/defaults';
 import { SiteProvider } from '../../src/components/site/SiteProvider';
 import Header from '../../src/components/site/Header';
@@ -7,13 +7,14 @@ import Footer from '../../src/components/site/Footer';
 import BottomNav from '../../src/components/site/BottomNav';
 import AdSlot, { MobileStickyAd } from '../../src/components/site/AdSlot';
 import ServiceWorker from '../../src/components/site/ServiceWorker';
+import { Tx } from '../../src/components/site/SiteProvider';
 
 function jsonLd(data: object) {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const data = await getSiteData();
+  const data = await getSite();
   const s = data.settings;
   const hasAdsense = !!s.adsenseClient && data.ads.some((a) => a.kind === 'adsense');
 
@@ -36,7 +37,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     name: s.siteName,
     alternateName: s.siteNameEn,
     url: SITE_URL,
-    inLanguage: 'bn-BD',
+    inLanguage: data.lang === 'en' ? 'en' : 'bn-BD',
     potentialAction: {
       '@type': 'SearchAction',
       target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/search?q={search_term_string}` },
@@ -50,7 +51,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(website) }} />
 
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:shadow">
-        মূল কনটেন্টে যান
+        <Tx>মূল কনটেন্টে যান</Tx>
       </a>
 
       {s.announcement && (

@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
+import { Tx, useT } from './SiteProvider';
 
 export default function SearchBox({ initial }: { initial: string }) {
   const [q, setQ] = useState(initial);
   const router = useRouter();
+  const t = useT();
   return (
     <form
       role="search"
@@ -22,11 +24,11 @@ export default function SearchBox({ initial }: { initial: string }) {
         onChange={(e) => setQ(e.target.value)}
         type="search"
         autoFocus={!initial}
-        placeholder="কী খুঁজছেন?"
-        aria-label="অনুসন্ধান"
+        placeholder={t('কী খুঁজছেন?')}
+        aria-label={t('অনুসন্ধান')}
         className="h-10 flex-1 bg-transparent text-[16px] outline-none"
       />
-      <button className="h-10 rounded-full bg-brand px-5 text-[15px] font-semibold text-white hover:bg-brand-dark">খুঁজুন</button>
+      <button className="h-10 rounded-full bg-brand px-5 text-[15px] font-semibold text-white hover:bg-brand-dark"><Tx>খুঁজুন</Tx></button>
     </form>
   );
 }

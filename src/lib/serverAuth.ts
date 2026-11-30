@@ -1,5 +1,5 @@
 import 'server-only';
-import firebaseConfig from '../../firebase-applet-config.json';
+import firebaseConfig from './firebaseConfig';
 
 export const SUPER_ADMINS = (process.env.NEXT_PUBLIC_SUPER_ADMINS || 'mujhahid@corizon24.com')
   .split(',')

@@ -4,6 +4,8 @@ import { listByField } from '../../../src/lib/firestoreServer';
 import { Thumb, articleHref } from '../../../src/components/site/Cards';
 import { PAGE_SIZE, pageFromParam } from '../../../src/components/site/Listing';
 import TimeAgo from '../../../src/components/site/TimeAgo';
+import { Tx } from '../../../src/components/site/SiteProvider';
+import { getLang, localizeAll } from '../../../src/lib/lang';
 
 export const revalidate = 60;
 
@@ -15,16 +17,16 @@ export const metadata: Metadata = {
 
 export default async function PhotoPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const page = pageFromParam((await searchParams).page);
-  const items = await listByField('type', 'photo', PAGE_SIZE + 1, (page - 1) * PAGE_SIZE);
+  const items = localizeAll(await listByField('type', 'photo', PAGE_SIZE + 1, (page - 1) * PAGE_SIZE), await getLang());
   const list = items.slice(0, PAGE_SIZE);
   return (
     <div className="mx-auto max-w-[1240px] px-4 pt-6 lg:px-6">
       <header className="mb-6 border-b-[3px] border-ink pb-3">
-        <h1 className="font-head text-[30px] font-bold md:text-[36px]">ছবি</h1>
-        <p className="text-[15px] text-muted">ফটো স্টোরি ও গ্যালারি</p>
+        <h1 className="font-head text-[30px] font-bold md:text-[36px]"><Tx>ছবি</Tx></h1>
+        <p className="text-[15px] text-muted"><Tx>ফটো স্টোরি ও গ্যালারি</Tx></p>
       </header>
       {list.length === 0 ? (
-        <p className="py-20 text-center text-muted">এখনো কোনো ফটো স্টোরি প্রকাশিত হয়নি।</p>
+        <p className="py-20 text-center text-muted"><Tx>এখনো কোনো ফটো স্টোরি প্রকাশিত হয়নি।</Tx></p>
       ) : (
         <div className="grid grid-cols-1 gap-5 xs:grid-cols-2 lg:grid-cols-3">
           {list.map((a, i) => (
@@ -41,12 +43,12 @@ export default async function PhotoPage({ searchParams }: { searchParams: Promis
       <nav className="mt-10 flex justify-center gap-3">
         {page > 1 && (
           <Link href={page === 2 ? '/photo' : `/photo?page=${page - 1}`} className="rounded-full border border-line-2 px-5 py-2.5 text-[15px]">
-            ← আগের
+            <Tx>← আগের</Tx>
           </Link>
         )}
         {items.length > PAGE_SIZE && (
           <Link href={`/photo?page=${page + 1}`} className="rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-white">
-            আরও ছবি →
+            <Tx>আরও ছবি →</Tx>
           </Link>
         )}
       </nav>

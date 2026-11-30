@@ -214,7 +214,7 @@ function Shell({ user, role }: { user: User; role: 'admin' | 'editor' }) {
   const [drawer, setDrawer] = useState(false);
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [articlesLoading, setArticlesLoading] = useState(true);
-  const [articleLimit, setArticleLimit] = useState(300);
+  const [articleLimit, setArticleLimit] = useState(100);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [categories, setCategories] = useState<CategoryDef[]>([]);
   const [reporters, setReporters] = useState<Reporter[]>([]);
@@ -245,7 +245,7 @@ function Shell({ user, role }: { user: User; role: 'admin' | 'editor' }) {
       articles,
       articlesLoading,
       articleLimit,
-      loadMoreArticles: () => setArticleLimit((n) => n + 300),
+      loadMoreArticles: () => setArticleLimit((n) => n + 100),
       settings,
       categories,
       reporters,
@@ -277,14 +277,14 @@ function Shell({ user, role }: { user: User; role: 'admin' | 'editor' }) {
   else screen = <Dashboard />;
 
   const Sidebar = (
-    <nav className="flex h-full flex-col text-white">
+    <nav className="flex h-full flex-col text-[#1d1d1f]">
       <div className="flex items-center gap-2.5 px-5 py-4">
         <img src="/logo-header.png" alt="" width={36} height={36} className="h-9 w-9" />
         <div className="leading-tight">
-          <div className="font-head text-[18px] font-bold text-white">
-            CORi<span className="text-[#ff5a63]">ZON</span>24
+          <div className="font-head text-[18px] font-bold text-[#1d1d1f]">
+            CORi<span className="text-brand">ZON</span>24
           </div>
-          <div className="text-[11px] text-white/50">সম্পাদকীয় প্যানেল</div>
+          <div className="text-[11px] text-[#888]">সম্পাদকীয় প্যানেল</div>
         </div>
       </div>
       <div className="flex-1 overflow-y-auto px-3 pb-4">
@@ -292,11 +292,11 @@ function Shell({ user, role }: { user: User; role: 'admin' | 'editor' }) {
           const active = n.route === 'articles' ? base === 'articles' && route !== 'articles/new' && !isEditor : route === n.route || (n.route !== 'articles/new' && base === n.route);
           return (
             <React.Fragment key={n.route}>
-              {n.group && <div className="mb-1 mt-4 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/35">{n.group}</div>}
+              {n.group && <div className="mb-1 mt-4 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#9a9a9a]">{n.group}</div>}
               <a
                 href={`#/${n.route}`}
                 className={`mb-0.5 flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium transition-colors ${
-                  active || (n.route === 'articles' && isEditor && route !== 'articles/new') ? 'bg-white/12 text-white' : 'text-white/65 hover:bg-white/6 hover:text-white'
+                  active || (n.route === 'articles' && isEditor && route !== 'articles/new') ? 'bg-brand-soft font-semibold text-brand' : 'text-[#444] hover:bg-[#f5f5f3] hover:text-[#111]'
                 }`}
               >
                 <n.icon className="h-[18px] w-[18px]" />
@@ -306,8 +306,8 @@ function Shell({ user, role }: { user: User; role: 'admin' | 'editor' }) {
           );
         })}
       </div>
-      <div className="border-t border-white/10 p-3">
-        <a href="/" target="_blank" className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] text-white/65 hover:bg-white/6 hover:text-white">
+      <div className="border-t border-[#eee] p-3">
+        <a href="/" target="_blank" className="mb-1 flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] text-[#555] hover:bg-[#f5f5f3] hover:text-[#111]">
           <ExternalLink className="h-4 w-4" /> সাইট দেখুন
         </a>
         <div className="flex items-center gap-2 px-3 py-2">
@@ -315,10 +315,10 @@ function Shell({ user, role }: { user: User; role: 'admin' | 'editor' }) {
             {(user.email || '?')[0].toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[12px] text-white">{user.email}</div>
-            <div className="text-[11px] text-white/45">{role === 'admin' ? 'অ্যাডমিন' : 'এডিটর'}</div>
+            <div className="truncate text-[12px] text-[#333]">{user.email}</div>
+            <div className="text-[11px] text-[#888]">{role === 'admin' ? 'অ্যাডমিন' : 'এডিটর'}</div>
           </div>
-          <button onClick={() => signOut(auth)} className="rounded-md p-1.5 text-white/60 hover:bg-white/10 hover:text-white" aria-label="লগআউট" title="লগআউট">
+          <button onClick={() => signOut(auth)} className="rounded-md p-1.5 text-[#777] hover:bg-[#f5f5f3] hover:text-brand" aria-label="লগআউট" title="লগআউট">
             <LogOut className="h-4 w-4" />
           </button>
         </div>
@@ -330,7 +330,7 @@ function Shell({ user, role }: { user: User; role: 'admin' | 'editor' }) {
     <Store.Provider value={store}>
       <div className="min-h-screen bg-[#f5f5f3] text-[#1d1d1f]">
         {/* Desktop sidebar */}
-        <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] bg-[#18181b] text-white lg:block">{Sidebar}</aside>
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-[240px] border-r border-[#e7e7e7] bg-white text-[#1d1d1f] lg:block">{Sidebar}</aside>
 
         {/* Mobile top bar */}
         <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-[#e5e5e5] bg-white px-3 lg:hidden">
@@ -350,8 +350,8 @@ function Shell({ user, role }: { user: User; role: 'admin' | 'editor' }) {
         {drawer && (
           <div className="fixed inset-0 z-50 lg:hidden">
             <div className="absolute inset-0 bg-black/50" onClick={() => setDrawer(false)} />
-            <aside className="absolute inset-y-0 left-0 w-[270px] bg-[#18181b] text-white shadow-xl">
-              <button onClick={() => setDrawer(false)} className="absolute right-2 top-3 rounded-lg p-2 text-white/70" aria-label="বন্ধ">
+            <aside className="absolute inset-y-0 left-0 w-[270px] bg-white text-[#1d1d1f] shadow-xl">
+              <button onClick={() => setDrawer(false)} className="absolute right-2 top-3 rounded-lg p-2 text-[#666]" aria-label="বন্ধ">
                 <X className="h-5 w-5" />
               </button>
               {Sidebar}

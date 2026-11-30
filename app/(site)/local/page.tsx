@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import { getSiteData, listByField, listLatest } from '../../../src/lib/firestoreServer';
+import { listByField, listLatest } from '../../../src/lib/firestoreServer';
 import Listing, { PAGE_SIZE, pageFromParam } from '../../../src/components/site/Listing';
 import LocalFilter from '../../../src/components/site/LocalFilter';
+import { getSite, localizeAll } from '../../../src/lib/lang';
 
 export const revalidate = 60;
 
@@ -24,7 +25,7 @@ export default async function LocalPage({ searchParams }: { searchParams: Promis
   const upazila = sp.upazila?.trim() || '';
   const offset = (page - 1) * PAGE_SIZE;
 
-  const data = await getSiteData();
+  const data = await getSite();
   let items;
   if (upazila) items = await listByField('upazila', upazila, PAGE_SIZE + 1, offset);
   else if (district) items = await listByField('district', district, PAGE_SIZE + 1, offset);
@@ -42,7 +43,7 @@ export default async function LocalPage({ searchParams }: { searchParams: Promis
     <Listing
       title={place ? `${place}` : 'জেলা-উপজেলার খবর'}
       description={place ? `${place}-এর সর্বশেষ স্থানীয় খবর` : 'বিভাগ, জেলা ও উপজেলা অনুযায়ী খবর খুঁজুন'}
-      items={items.slice(0, PAGE_SIZE)}
+      items={localizeAll(items.slice(0, PAGE_SIZE), data.lang)}
       hasNext={items.length > PAGE_SIZE}
       page={page}
       baseHref={`/local${params.toString() ? `?${params}` : ''}`}

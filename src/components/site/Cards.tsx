@@ -4,6 +4,7 @@ import { PlayCircle, Camera, MapPin } from 'lucide-react';
 import type { ArticleListItem, CategoryDef } from '../../types';
 import { img, srcSet, videoThumb } from '../../lib/image';
 import TimeAgo from './TimeAgo';
+import { Tx } from './SiteProvider';
 
 export const articleHref = (a: { id: string }) => `/news/${a.id}`;
 
@@ -81,7 +82,7 @@ export function LeadCard({ a, cat }: { a: ArticleListItem; cat?: string }) {
       <Link href={articleHref(a)} className="group block">
         <Thumb a={a} ratio="aspect-[16/9]" width={1100} sizes="(max-width: 1024px) 100vw, 640px" priority badge="lg" />
         <div className="pt-3 md:pt-4">
-          {a.breaking && <span className="mb-1.5 inline-block bg-breaking px-2 py-0.5 text-xs font-bold text-white">ব্রেকিং</span>}
+          {a.breaking && <span className="mb-1.5 inline-block bg-breaking px-2 py-0.5 text-xs font-bold text-white"><Tx>ব্রেকিং</Tx></span>}
           <h2 className="hl font-head text-[24px] font-bold leading-[1.32] text-ink md:text-[34px]">{a.title}</h2>
           {a.summary && <p className="mt-2 text-[16px] leading-[1.7] text-muted md:text-[17px] clamp-3">{a.summary}</p>}
           <Meta a={a} cat={cat} className="mt-2.5" />
@@ -185,15 +186,15 @@ export function SectionTitle({ title, href, more = 'সব খবর', as: Tag =
       <Tag className="font-head">
         {href ? (
           <Link href={href} className="hover:text-brand">
-            {title}
+            <Tx>{title}</Tx>
           </Link>
         ) : (
-          title
+          <Tx>{title}</Tx>
         )}
       </Tag>
       {href && (
         <Link href={href} className="ml-auto shrink-0 text-[14px] font-semibold text-brand hover:underline">
-          {more} →
+          <Tx>{more}</Tx> →
         </Link>
       )}
     </div>

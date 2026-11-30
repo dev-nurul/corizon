@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { MapPin } from 'lucide-react';
-import { getSiteData, listByCategory, listLatest } from '../../src/lib/firestoreServer';
+import { listByCategory, listLatest } from '../../src/lib/firestoreServer';
 import { pickLead, sortPinned } from '../../src/lib/home';
 import type { ArticleListItem, CategoryDef, HomeSection } from '../../src/types';
 import Ticker from '../../src/components/site/Ticker';
@@ -11,15 +11,20 @@ import {
 } from '../../src/components/site/Cards';
 import TimeAgo from '../../src/components/site/TimeAgo';
 import { FOCUS_DISTRICTS, FOCUS_UPAZILAS } from '../../src/lib/districts';
+import { Tx } from '../../src/components/site/SiteProvider';
+import { getSite, localizeAll } from '../../src/lib/lang';
 
-export const revalidate = 60;
+// Rendered per request from the shared Firestore cache (no extra reads), so a
+// deploy never depends on Firestore and a failure is never baked into a static page.
+export const dynamic = 'force-dynamic';
 
 const Wrap = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
   <section className={`mx-auto max-w-[1240px] px-4 lg:px-6 ${className}`}>{children}</section>
 );
 
 export default async function HomePage() {
-  const [data, latest] = await Promise.all([getSiteData(), listLatest(150)]);
+  const [data, rawLatest] = await Promise.all([getSite(), listLatest(150)]);
+  const latest = localizeAll(rawLatest, data.lang);
   const { settings, categories } = data;
   const sections = settings.homeSections.filter((s) => s.enabled);
   const { lead, top, used } = pickLead(latest.filter((a) => a.type !== 'video' || a.lead), settings);
@@ -30,8 +35,8 @@ export default async function HomePage() {
       <>
         <Ticker articleItems={breaking} />
         <Wrap className="py-24 text-center">
-          <h1 className="font-head text-2xl font-bold">শিগগিরই আসছে</h1>
-          <p className="mt-2 text-muted">এখনো কোনো সংবাদ প্রকাশিত হয়নি।</p>
+          <h1 className="font-head text-2xl font-bold"><Tx>শিগগিরই আসছে</Tx></h1>
+          <p className="mt-2 text-muted"><Tx>এখনো কোনো সংবাদ প্রকাশিত হয়নি।</Tx></p>
         </Wrap>
       </>
     );
@@ -44,7 +49,7 @@ export default async function HomePage() {
     catNeeds.map(async (s) => {
       const need = s.count || 5;
       const inMem = latest.filter((a) => a.category === s.category);
-      catLists.set(s.category!, inMem.length >= need ? inMem : await listByCategory(s.category!, need + 2));
+      catLists.set(s.category!, inMem.length >= need ? inMem : localizeAll(await listByCategory(s.category!, need + 2), data.lang));
     }),
   );
 
@@ -73,7 +78,7 @@ export default async function HomePage() {
             </div>
             <div className="mt-8 text-center">
               <Link href="/latest" className="inline-flex h-11 items-center rounded-full border border-line-2 px-8 text-[15px] font-semibold text-ink hover:border-brand hover:text-brand">
-                আরও খবর দেখুন
+                <Tx>আরও খবর দেখুন</Tx>
               </Link>
             </div>
           </Wrap>
@@ -92,7 +97,7 @@ export default async function HomePage() {
                   <Link href={articleHref(main)} className="group grid gap-4 md:grid-cols-[1.2fr_1fr] lg:grid-cols-1">
                     <Thumb a={main} ratio="aspect-[16/9]" width={1000} sizes="(max-width:1024px) 100vw, 700px" badge="lg" />
                     <div>
-                      <span className="text-[13px] font-bold uppercase tracking-wide text-brand">অনুসন্ধানী · এক্সক্লুসিভ</span>
+                      <span className="text-[13px] font-bold uppercase tracking-wide text-brand"><Tx>অনুসন্ধানী · এক্সক্লুসিভ</Tx></span>
                       <h3 className="hl mt-1 font-head text-[24px] font-bold leading-[1.35] md:text-[30px]">{main.title}</h3>
                       {main.summary && <p className="mt-2 text-[16px] leading-relaxed text-muted clamp-3">{main.summary}</p>}
                       {main.author && <p className="mt-2 text-[14px] font-semibold text-ink-2">{main.author}</p>}
@@ -120,9 +125,9 @@ export default async function HomePage() {
             <Wrap>
               <div className="mb-5 flex items-center gap-3 border-t-[3px] border-white pt-2.5">
                 <h2 className="font-head text-[22px] font-bold md:text-[24px]">
-                  <Link href="/video" className="hover:text-[#ff6b73]">{s.title || 'ভিডিও'}</Link>
+                  <Link href="/video" className="hover:text-[#ff6b73]"><Tx>{s.title || 'ভিডিও'}</Tx></Link>
                 </h2>
-                <Link href="/video" className="ml-auto text-[14px] font-semibold text-[#ff8a90] hover:underline">সব ভিডিও →</Link>
+                <Link href="/video" className="ml-auto text-[14px] font-semibold text-[#ff8a90] hover:underline"><Tx>সব ভিডিও →</Tx></Link>
               </div>
               <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
                 <Link href={articleHref(main)} className="group block">
@@ -155,7 +160,7 @@ export default async function HomePage() {
                   <MapPin className="h-3.5 w-3.5" aria-hidden /> {c.label}
                 </Link>
               ))}
-              <Link href="/local" className="inline-flex shrink-0 items-center rounded-full bg-ink px-3.5 py-1.5 text-[14px] text-white">সব জেলা</Link>
+              <Link href="/local" className="inline-flex shrink-0 items-center rounded-full bg-ink px-3.5 py-1.5 text-[14px] text-white"><Tx>সব জেলা</Tx></Link>
             </div>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((a) => (
@@ -263,9 +268,9 @@ function LeadBlock({
           <div className="flex items-center justify-between border-b-2 border-ink pb-2">
             <h2 id="latest-side" className="font-head text-[19px] font-bold">
               <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-breaking align-middle" aria-hidden />
-              সর্বশেষ
+              <Tx>সর্বশেষ</Tx>
             </h2>
-            <Link href="/latest" className="text-[13px] font-semibold text-brand hover:underline">সব →</Link>
+            <Link href="/latest" className="text-[13px] font-semibold text-brand hover:underline"><Tx>সব →</Tx></Link>
           </div>
           <div className="divide-y divide-line">
             {side.map((a) => (

@@ -3,12 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import { Facebook, Link2, Printer, Check, Share2, Minus, Plus, MessageCircle } from 'lucide-react';
 import { incrementField } from '../../lib/firebaseLazy';
-import { bn } from '../../lib/bangla';
 import type { Reactions as R } from '../../types';
+import { Tx, useT, useNum } from './SiteProvider';
 
 const SIZES = [1, 1.0625, 1.125, 1.25, 1.375, 1.5];
 
 export function ShareBar({ url, title, compact = false }: { url: string; title: string; compact?: boolean }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);
   const [size, setSize] = useState(2);
@@ -48,41 +49,41 @@ export function ShareBar({ url, title, compact = false }: { url: string; title: 
 
   return (
     <div className="no-print flex flex-wrap items-center gap-2">
-      <a className={`${btn} hover:!border-[#1877f2] hover:!text-[#1877f2]`} href={`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`} target="_blank" rel="noopener noreferrer" aria-label="ফেসবুকে শেয়ার করুন">
+      <a className={`${btn} hover:!border-[#1877f2] hover:!text-[#1877f2]`} href={`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`} target="_blank" rel="noopener noreferrer" aria-label={t('ফেসবুকে শেয়ার করুন')}>
         <Facebook className="h-4 w-4" />
       </a>
-      <a className={`${btn} hover:!border-[#25d366] hover:!text-[#25d366]`} href={`https://wa.me/?text=${enc(`${title} ${url}`)}`} target="_blank" rel="noopener noreferrer" aria-label="হোয়াটসঅ্যাপে শেয়ার করুন">
+      <a className={`${btn} hover:!border-[#25d366] hover:!text-[#25d366]`} href={`https://wa.me/?text=${enc(`${title} ${url}`)}`} target="_blank" rel="noopener noreferrer" aria-label={t('হোয়াটসঅ্যাপে শেয়ার করুন')}>
         <MessageCircle className="h-4 w-4" />
       </a>
-      <a className={btn} href={`https://twitter.com/intent/tweet?url=${enc(url)}&text=${enc(title)}`} target="_blank" rel="noopener noreferrer" aria-label="এক্স-এ শেয়ার করুন">
+      <a className={btn} href={`https://twitter.com/intent/tweet?url=${enc(url)}&text=${enc(title)}`} target="_blank" rel="noopener noreferrer" aria-label={t('এক্স-এ শেয়ার করুন')}>
         <span className="text-[13px] font-bold">𝕏</span>
       </a>
-      <button className={btn} onClick={copy} aria-label="লিংক কপি করুন" title="লিংক কপি করুন">
+      <button className={btn} onClick={copy} aria-label={t('লিংক কপি করুন')} title={t('লিংক কপি করুন')}>
         {copied ? <Check className="h-4 w-4 text-green-600" /> : <Link2 className="h-4 w-4" />}
       </button>
       {canShare && (
-        <button className={`${btn} md:hidden`} onClick={() => navigator.share({ title, url }).catch(() => {})} aria-label="শেয়ার">
+        <button className={`${btn} md:hidden`} onClick={() => navigator.share({ title, url }).catch(() => {})} aria-label={t('শেয়ার')}>
           <Share2 className="h-4 w-4" />
         </button>
       )}
       {!compact && (
         <>
           <span className="mx-1 hidden h-5 w-px bg-line sm:block" />
-          <div className="flex items-center rounded-full border border-line" role="group" aria-label="লেখার আকার">
-            <button className="inline-flex h-9 w-9 items-center justify-center text-ink-2 hover:text-brand disabled:opacity-30" onClick={() => setSize((s) => Math.max(0, s - 1))} disabled={size === 0} aria-label="লেখা ছোট করুন">
+          <div className="flex items-center rounded-full border border-line" role="group" aria-label={t('লেখার আকার')}>
+            <button className="inline-flex h-9 w-9 items-center justify-center text-ink-2 hover:text-brand disabled:opacity-30" onClick={() => setSize((s) => Math.max(0, s - 1))} disabled={size === 0} aria-label={t('লেখা ছোট করুন')}>
               <Minus className="h-3.5 w-3.5" />
             </button>
-            <span className="select-none px-0.5 text-[13px] font-semibold">অ</span>
-            <button className="inline-flex h-9 w-9 items-center justify-center text-ink-2 hover:text-brand disabled:opacity-30" onClick={() => setSize((s) => Math.min(SIZES.length - 1, s + 1))} disabled={size === SIZES.length - 1} aria-label="লেখা বড় করুন">
+            <span className="select-none px-0.5 text-[13px] font-semibold"><Tx>অ</Tx></span>
+            <button className="inline-flex h-9 w-9 items-center justify-center text-ink-2 hover:text-brand disabled:opacity-30" onClick={() => setSize((s) => Math.min(SIZES.length - 1, s + 1))} disabled={size === SIZES.length - 1} aria-label={t('লেখা বড় করুন')}>
               <Plus className="h-3.5 w-3.5" />
             </button>
           </div>
-          <button className={btn} onClick={() => window.print()} aria-label="প্রিন্ট করুন" title="প্রিন্ট">
+          <button className={btn} onClick={() => window.print()} aria-label={t('প্রিন্ট করুন')} title={t('প্রিন্ট')}>
             <Printer className="h-4 w-4" />
           </button>
         </>
       )}
-      {copied && <span className="text-[13px] text-green-700" role="status">লিংক কপি হয়েছে</span>}
+      {copied && <span className="text-[13px] text-green-700" role="status"><Tx>লিংক কপি হয়েছে</Tx></span>}
     </div>
   );
 }
@@ -96,6 +97,8 @@ const REACTIONS: { key: keyof R; emoji: string; label: string }[] = [
 ];
 
 export function Reactions({ id, initial }: { id: string; initial: R }) {
+  const t = useT();
+  const n = useNum();
   const [counts, setCounts] = useState<R>(initial);
   const [mine, setMine] = useState<string | null>(null);
 
@@ -117,7 +120,7 @@ export function Reactions({ id, initial }: { id: string; initial: R }) {
 
   return (
     <div className="no-print rounded-lg border border-line p-4">
-      <p className="mb-3 text-center font-head text-[17px] font-semibold">খবরটি পড়ে আপনার অনুভূতি কী?</p>
+      <p className="mb-3 text-center font-head text-[17px] font-semibold"><Tx>খবরটি পড়ে আপনার অনুভূতি কী?</Tx></p>
       <div className="flex flex-wrap justify-center gap-2">
         {REACTIONS.map((r) => (
           <button
@@ -130,8 +133,8 @@ export function Reactions({ id, initial }: { id: string; initial: R }) {
             } disabled:cursor-default`}
           >
             <span className="text-2xl leading-none" aria-hidden>{r.emoji}</span>
-            <span className="mt-1 text-[12px] text-muted">{r.label}</span>
-            <span className="text-[13px] font-semibold">{bn(counts[r.key] || 0)}</span>
+            <span className="mt-1 text-[12px] text-muted">{t(r.label)}</span>
+            <span className="text-[13px] font-semibold">{n(counts[r.key] || 0)}</span>
           </button>
         ))}
       </div>

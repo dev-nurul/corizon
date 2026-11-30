@@ -3,7 +3,9 @@ import { SITE_URL } from '../../src/lib/defaults';
 import { xmlEscape as x } from '../../src/lib/xml';
 import { img } from '../../src/lib/image';
 
-export const revalidate = 300;
+// Rendered per request from the shared Firestore cache (no extra reads), so a
+// deploy never depends on Firestore and a failure is never baked into a static page.
+export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
   const category = new URL(req.url).searchParams.get('category') || '';

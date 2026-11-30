@@ -2,8 +2,9 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Ad, AdSlot as AdSlotName } from '../../types';
-import { useSiteData } from './SiteProvider';
+import { useSiteData, useT } from './SiteProvider';
 import { incrementField } from '../../lib/firebaseLazy';
+import { Tx } from './SiteProvider';
 
 /** Reserved box widths per slot (responsive) so ads sit in a predictable frame. */
 const SLOT_BOX: Record<AdSlotName, string> = {
@@ -94,7 +95,7 @@ function AdFrame({ ad, boxClass, label }: { ad: Ad; boxClass: string; label: boo
   };
   return (
     <div className={`mx-auto w-full ${boxClass}`}>
-      {label && <div className="ad-label">বিজ্ঞাপন</div>}
+      {label && <div className="ad-label"><Tx>বিজ্ঞাপন</Tx></div>}
       {ad.kind === 'image' && <ImageAd ad={ad} onClick={onClick} />}
       {ad.kind === 'html' && <HtmlAd ad={ad} />}
       {ad.kind === 'adsense' && <AdsenseAd ad={ad} />}
@@ -191,6 +192,7 @@ function AdsenseAd({ ad }: { ad: Ad }) {
 
 export function MobileStickyAd() {
   const { settings } = useSiteData();
+  const t = useT();
   const list = useSlotAds('mobile_sticky');
   const [closed, setClosed] = useState(true);
   useEffect(() => {
@@ -209,7 +211,7 @@ export function MobileStickyAd() {
       }`}
     >
       <button
-        aria-label="বিজ্ঞাপন বন্ধ করুন"
+        aria-label={t('বিজ্ঞাপন বন্ধ করুন')}
         onClick={() => {
           setClosed(true);
           try {
@@ -218,7 +220,7 @@ export function MobileStickyAd() {
         }}
         className="absolute -top-6 right-2 flex h-6 items-center rounded-t-md border border-b-0 border-line bg-white px-2 text-xs text-muted"
       >
-        ✕ বন্ধ
+        <Tx>✕ বন্ধ</Tx>
       </button>
       <div className="mx-auto flex max-h-[70px] max-w-[360px] items-center justify-center overflow-hidden py-1">
         {ad.kind === 'image' ? <ImageAd ad={ad} onClick={() => incrementField('ads', ad.id, 'clicks', 1)} /> : ad.kind === 'html' ? <HtmlAd ad={ad} /> : <AdsenseAd ad={ad} />}

@@ -16,6 +16,8 @@ export async function POST(req: Request) {
   const scope = body.scope || 'all';
   if (scope === 'news' || scope === 'all') revalidateTag('news');
   if (scope === 'site' || scope === 'all') revalidateTag('site');
+  // Full refresh (Admin → Tools) also reloads the archive list used by older pages.
+  if (scope === 'all') revalidateTag('news-deep');
   revalidatePath('/', 'layout');
   return NextResponse.json({ ok: true, scope });
 }

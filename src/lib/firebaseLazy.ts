@@ -10,9 +10,9 @@ export function getLazyDb(): Promise<Firestore> {
       const [{ initializeApp, getApps, getApp }, { getFirestore }, cfg] = await Promise.all([
         import('firebase/app'),
         import('firebase/firestore'),
-        import('../../firebase-applet-config.json'),
+        import('./firebaseConfig'),
       ]);
-      const app = getApps().length ? getApp() : initializeApp(cfg.default || (cfg as any));
+      const app = getApps().length ? getApp() : initializeApp(cfg.default);
       return getFirestore(app);
     })();
   }

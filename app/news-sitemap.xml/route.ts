@@ -2,7 +2,9 @@ import { getSiteData, listLatest } from '../../src/lib/firestoreServer';
 import { SITE_URL } from '../../src/lib/defaults';
 import { xmlEscape as x } from '../../src/lib/xml';
 
-export const revalidate = 300;
+// Rendered per request from the shared Firestore cache (no extra reads), so a
+// deploy never depends on Firestore and a failure is never baked into a static page.
+export const dynamic = 'force-dynamic';
 
 /** Google News sitemap: articles from the last 48 hours (max 1000). */
 export async function GET() {

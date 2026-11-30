@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Hind_Siliguri, Noto_Sans_Bengali } from 'next/font/google';
 import './globals.css';
-import { getSiteData } from '../src/lib/firestoreServer';
+import { getLang, getSite } from '../src/lib/lang';
 import { SITE_URL } from '../src/lib/defaults';
 
 const headline = Hind_Siliguri({
@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { settings: s } = await getSiteData();
+  const { settings: s, lang } = await getSite();
   const title = s.seoTitle || `${s.siteName} | ${s.tagline}`;
   return {
     metadataBase: new URL(SITE_URL),
@@ -51,7 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description: s.seoDescription,
       url: SITE_URL,
-      locale: 'bn_BD',
+      locale: lang === 'en' ? 'en_US' : 'bn_BD',
       images: [{ url: s.ogImage || '/logo.png', width: 1200, height: 630, alt: s.siteName }],
     },
     twitter: { card: 'summary_large_image', title, description: s.seoDescription },
@@ -60,9 +60,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getLang();
   return (
-    <html lang="bn" className={`${headline.variable} ${body.variable}`}>
+    <html lang={lang} className={`${headline.variable} ${body.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -2,10 +2,12 @@ import type { MetadataRoute } from 'next';
 import { getSiteData, listLatest } from '../src/lib/firestoreServer';
 import { SITE_URL } from '../src/lib/defaults';
 
-export const revalidate = 600;
+// Rendered per request from the shared Firestore cache (no extra reads), so a
+// deploy never depends on Firestore and a failure is never baked into a static page.
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [data, articles] = await Promise.all([getSiteData(), listLatest(500)]);
+  const [data, articles] = await Promise.all([getSiteData(), listLatest(1000)]);
   const now = new Date();
   const fixed: MetadataRoute.Sitemap = [
     { url: SITE_URL, lastModified: now, changeFrequency: 'always', priority: 1 },

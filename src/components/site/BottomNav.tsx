@@ -4,10 +4,12 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, Clock, PlayCircle, LayoutGrid, ArrowUp } from 'lucide-react';
-import { useSiteData } from './SiteProvider';
+import { useSiteData, useT } from './SiteProvider';
+import { Tx } from './SiteProvider';
 
 export default function BottomNav() {
   const { settings } = useSiteData();
+  const t = useT();
   const pathname = usePathname();
   const [showTop, setShowTop] = useState(false);
 
@@ -32,13 +34,13 @@ export default function BottomNav() {
           className={`no-print fixed right-4 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink shadow-md hover:text-brand md:bottom-6 ${
             settings.showBottomNav ? 'bottom-[136px]' : 'bottom-24'
           }`}
-          aria-label="উপরে যান"
+          aria-label={t('উপরে যান')}
         >
           <ArrowUp className="h-5 w-5" />
         </button>
       )}
       {settings.showBottomNav && (
-        <nav className="no-print pb-safe fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white md:hidden" aria-label="দ্রুত নেভিগেশন">
+        <nav className="no-print pb-safe fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white md:hidden" aria-label={t('দ্রুত নেভিগেশন')}>
           <ul className="grid h-14 grid-cols-4">
             {items.map(({ href, label, icon: Icon }) => {
               const active = href === '/' ? pathname === '/' : pathname?.startsWith(href);
@@ -46,7 +48,7 @@ export default function BottomNav() {
                 <li key={href}>
                   <Link href={href} className={`flex h-full flex-col items-center justify-center gap-0.5 text-[11px] ${active ? 'text-brand' : 'text-muted'}`}>
                     <Icon className="h-5 w-5" aria-hidden />
-                    {label}
+                    {t(label)}
                   </Link>
                 </li>
               );
@@ -57,7 +59,7 @@ export default function BottomNav() {
                 className="flex h-full w-full flex-col items-center justify-center gap-0.5 text-[11px] text-muted"
               >
                 <LayoutGrid className="h-5 w-5" aria-hidden />
-                বিভাগ
+                <Tx>বিভাগ</Tx>
               </button>
             </li>
           </ul>

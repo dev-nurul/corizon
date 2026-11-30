@@ -549,6 +549,23 @@ export default function ArticleEditor({ id }: { id: string | null }) {
             )}
           </Card>
 
+          <Card title="English version (optional)">
+            <p className="mb-3 text-[13px] text-[#777]">
+              পাঠক সাইটে “English” বাছাই করলে এই লেখা দেখাবে। খালি থাকলে বাংলা লেখাই দেখাবে।
+            </p>
+            <div className="space-y-3">
+              <Field label="English headline" count={a.titleEn.length} max={120}>
+                <input className="admin-input !text-[17px] !font-semibold" lang="en" value={a.titleEn} onChange={(e) => set('titleEn', e.target.value)} placeholder="Headline in English" />
+              </Field>
+              <Field label="English summary" count={a.summaryEn.length} max={300}>
+                <textarea rows={2} className="admin-input" lang="en" value={a.summaryEn} onChange={(e) => set('summaryEn', e.target.value)} />
+              </Field>
+              <Field label="English story" hint="Same formatting as the Bangla body (## heading, **bold**, > quote, image/video lines).">
+                <textarea rows={10} className="admin-input !text-[15px] !leading-relaxed" lang="en" value={a.contentEn} onChange={(e) => set('contentEn', e.target.value)} />
+              </Field>
+            </div>
+          </Card>
+
           <GalleryEditor value={a.gallery} onChange={(g) => set('gallery', g)} />
 
           {/* Mobile: settings panel toggle */}

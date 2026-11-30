@@ -6,11 +6,14 @@ import { ChevronRight, MapPin, Clock } from 'lucide-react';
 import { getNewsById, getSiteData, listByCategory, listLatest } from '../../../../src/lib/firestoreServer';
 import { SITE_URL } from '../../../../src/lib/defaults';
 import { renderMarkdown, plainText } from '../../../../src/lib/markdown';
-import { formatBnDate, readingTime, bn } from '../../../../src/lib/bangla';
+import { readingTime } from '../../../../src/lib/bangla';
+import { formatDateL, num, tr } from '../../../../src/lib/i18n';
+import { getSite, localize, localizeAll } from '../../../../src/lib/lang';
 import { img, srcSet, youtubeId } from '../../../../src/lib/image';
 import AdSlot from '../../../../src/components/site/AdSlot';
 import { GridCard, ListItem, SectionTitle, catName } from '../../../../src/components/site/Cards';
 import { ShareBar, Reactions, ViewPing } from '../../../../src/components/site/ArticleTools';
+import { Tx } from '../../../../src/components/site/SiteProvider';
 
 export const revalidate = 60;
 
@@ -54,10 +57,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ArticlePage({ params }: Props) {
   const { id } = await params;
-  const article = await getNewsById(decodeURIComponent(id));
-  if (!article) notFound();
+  const raw = await getNewsById(decodeURIComponent(id));
+  if (!raw) notFound();
 
-  const [data, latest, sameCat] = await Promise.all([getSiteData(), listLatest(40), listByCategory(article.category, 12)]);
+  const [data, rawLatest, rawSameCat] = await Promise.all([getSite(), listLatest(40), listByCategory(raw.category, 12)]);
+  const lang = data.lang;
+  const article = localize(raw, lang);
+  const latest = localizeAll(rawLatest, lang);
+  const sameCat = localizeAll(rawSameCat, lang);
   const { categories, settings } = data;
   const cat = categories.find((c) => c.slug === article.category);
   const catLabel = cat?.nameBn || article.category;
@@ -91,7 +98,7 @@ export default async function ArticlePage({ params }: Props) {
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     articleSection: catLabel,
     keywords: article.tags.join(', ') || undefined,
-    inLanguage: 'bn-BD',
+    inLanguage: lang === 'en' ? 'en' : 'bn-BD',
     isAccessibleForFree: true,
     ...(yt ? { video: { '@type': 'VideoObject', name: article.title, embedUrl: `https://www.youtube.com/embed/${yt}`, thumbnailUrl: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, uploadDate: new Date(article.publishedAt).toISOString(), description: article.summary || article.title } } : {}),
   };
@@ -113,8 +120,8 @@ export default async function ArticlePage({ params }: Props) {
 
       <div className="mx-auto max-w-[1240px] px-4 pt-4 lg:px-6">
         <AdSlot slot="article_top" className="mb-4" />
-        <nav aria-label="ব্রেডক্রাম্ব" className="no-print mb-3 flex items-center gap-1 text-[14px] text-muted">
-          <Link href="/" className="hover:text-brand">প্রচ্ছদ</Link>
+        <nav aria-label={tr(lang, 'ব্রেডক্রাম্ব')} className="no-print mb-3 flex items-center gap-1 text-[14px] text-muted">
+          <Link href="/" className="hover:text-brand"><Tx>প্রচ্ছদ</Tx></Link>
           <ChevronRight className="h-3.5 w-3.5" aria-hidden />
           <Link href={`/category/${article.category}`} className="font-semibold text-brand hover:underline">{catLabel}</Link>
           {article.district && (
@@ -128,7 +135,7 @@ export default async function ArticlePage({ params }: Props) {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,740px)_300px] lg:justify-between">
           <article className="min-w-0">
             <header>
-              {article.breaking && <span className="mb-2 inline-block bg-breaking px-2 py-0.5 text-[13px] font-bold text-white">ব্রেকিং</span>}
+              {article.breaking && <span className="mb-2 inline-block bg-breaking px-2 py-0.5 text-[13px] font-bold text-white"><Tx>ব্রেকিং</Tx></span>}
               <h1 className="font-head text-[26px] font-bold leading-[1.35] text-ink md:text-[36px] md:leading-[1.3]">{article.title}</h1>
               {article.summary && <p className="mt-3 text-[17px] leading-[1.7] text-ink-2 md:text-[19px]">{article.summary}</p>}
 
@@ -147,16 +154,16 @@ export default async function ArticlePage({ params }: Props) {
                     </p>
                   )}
                   <p className="text-muted">
-                    প্রকাশ: <time dateTime={new Date(article.publishedAt).toISOString()}>{formatBnDate(article.publishedAt, true)}</time>
+                    {tr(lang, 'প্রকাশ:')} <time dateTime={new Date(article.publishedAt).toISOString()}>{formatDateL(lang, article.publishedAt, true)}</time>
                     {updated && (
                       <>
                         <span className="mx-1.5">·</span>
-                        আপডেট: <time dateTime={new Date(article.updatedAt).toISOString()}>{formatBnDate(article.updatedAt, true)}</time>
+                        {tr(lang, 'আপডেট:')} <time dateTime={new Date(article.updatedAt).toISOString()}>{formatDateL(lang, article.updatedAt, true)}</time>
                       </>
                     )}
                   </p>
                   <p className="mt-0.5 inline-flex items-center gap-1 text-[13px] text-faint">
-                    <Clock className="h-3.5 w-3.5" aria-hidden /> পড়তে {bn(readingTime(article.content))} মিনিট
+                    <Clock className="h-3.5 w-3.5" aria-hidden /> {tr(lang, 'পড়তে')} {num(lang, readingTime(article.content))} {tr(lang, 'মিনিট')}
                   </p>
                 </div>
                 <ShareBar url={url} title={article.title} />
@@ -190,7 +197,7 @@ export default async function ArticlePage({ params }: Props) {
                 {(article.imageCaption || article.imageCredit) && (
                   <figcaption className="mt-2 text-[14px] leading-relaxed text-muted">
                     {article.imageCaption}
-                    {article.imageCredit && <span className="text-faint"> · ছবি: {article.imageCredit}</span>}
+                    {article.imageCredit && <span className="text-faint"> · {tr(lang, 'ছবি:')} {article.imageCredit}</span>}
                   </figcaption>
                 )}
               </figure>
@@ -207,14 +214,14 @@ export default async function ArticlePage({ params }: Props) {
             </div>
 
             {article.gallery.length > 0 && (
-              <section className="mt-8 space-y-6" aria-label="ছবির গ্যালারি">
+              <section className="mt-8 space-y-6" aria-label={tr(lang, 'ছবির গ্যালারি')}>
                 {article.gallery.map((g, i) => (
                   <figure key={i}>
                     <img src={img(g.url, 1200)} srcSet={srcSet(g.url, [480, 760, 1000, 1400])} sizes="(max-width: 1024px) 100vw, 740px" alt={g.caption || article.title} loading="lazy" decoding="async" className="w-full bg-soft" />
                     {(g.caption || g.credit) && (
                       <figcaption className="mt-2 text-[14px] text-muted">
                         {g.caption}
-                        {g.credit && <span className="text-faint"> · ছবি: {g.credit}</span>}
+                        {g.credit && <span className="text-faint"> · {tr(lang, 'ছবি:')} {g.credit}</span>}
                       </figcaption>
                     )}
                   </figure>
@@ -233,7 +240,7 @@ export default async function ArticlePage({ params }: Props) {
             )}
 
             <div className="no-print mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-              <span className="text-[14px] font-semibold text-muted">শেয়ার করুন</span>
+              <span className="text-[14px] font-semibold text-muted"><Tx>শেয়ার করুন</Tx></span>
               <ShareBar url={url} title={article.title} compact />
             </div>
 
@@ -245,8 +252,8 @@ export default async function ArticlePage({ params }: Props) {
 
             {related.length > 0 && (
               <section className="no-print mt-10" aria-labelledby="related">
-                <SectionTitle title="আরও পড়ুন" href={`/category/${article.category}`} more={`${catLabel}-এর সব খবর`} />
-                <h2 id="related" className="sr-only">সম্পর্কিত খবর</h2>
+                <SectionTitle title="আরও পড়ুন" href={`/category/${article.category}`} more={lang === 'en' ? `All ${catLabel} news` : `${catLabel}-এর সব খবর`} />
+                <h2 id="related" className="sr-only"><Tx>সম্পর্কিত খবর</Tx></h2>
                 <div className="grid gap-x-6 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
                   {related.map((a) => (
                     <GridCard key={a.id} a={a} />
@@ -256,10 +263,10 @@ export default async function ArticlePage({ params }: Props) {
             )}
           </article>
 
-          <aside className="no-print space-y-8" aria-label="সাইডবার">
+          <aside className="no-print space-y-8" aria-label={tr(lang, 'সাইডবার')}>
             <AdSlot slot="sidebar_1" />
             <section>
-              <h2 className="mb-1 border-b-2 border-ink pb-2 font-head text-[19px] font-bold">সর্বশেষ</h2>
+              <h2 className="mb-1 border-b-2 border-ink pb-2 font-head text-[19px] font-bold"><Tx>সর্বশেষ</Tx></h2>
               <div className="divide-y divide-line">
                 {latestSide.map((a) => (
                   <ListItem key={a.id} a={a} />
@@ -268,7 +275,7 @@ export default async function ArticlePage({ params }: Props) {
             </section>
             {popular.length > 0 && (
               <section>
-                <h2 className="mb-1 border-b-2 border-ink pb-2 font-head text-[19px] font-bold">সর্বাধিক পঠিত</h2>
+                <h2 className="mb-1 border-b-2 border-ink pb-2 font-head text-[19px] font-bold"><Tx>সর্বাধিক পঠিত</Tx></h2>
                 <div className="divide-y divide-line">
                   {popular.map((a, i) => (
                     <ListItem key={a.id} a={a} index={i + 1} />

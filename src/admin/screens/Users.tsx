@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { UserPlus, Trash2, ShieldCheck, KeyRound, Crown } from 'lucide-react';
 import { initializeApp, getApps } from 'firebase/app';
 import { getAuth, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from 'firebase/auth';
-import firebaseConfig from '../../../firebase-applet-config.json';
+import firebaseConfig from '../../lib/firebaseConfig';
 import { useAdmin } from '../AdminApp';
 import { Badge, Button, Card, Field, Modal, PageHeader, useUI } from '../ui';
 import { auth, removeAdmin, saveAdmin, subscribeAdmins, SUPER_ADMINS } from '../api';

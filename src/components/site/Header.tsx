@@ -3,9 +3,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, X, Search, PlayCircle, Radio, Camera, User, Newspaper, Globe2, CloudSun, ChevronRight } from 'lucide-react';
-import { useSiteData } from './SiteProvider';
+import { Menu, X, Search, PlayCircle, Radio, Camera, Newspaper, CloudSun, ChevronRight } from 'lucide-react';
+import { useSiteData, useT, useLang } from './SiteProvider';
+import LangSwitch from './LangSwitch';
 import { banglaCalendarDate, formatBnDate, formatEnDate, bn } from '../../lib/bangla';
+import { Tx } from './SiteProvider';
 
 function useToday() {
   const [now, setNow] = useState<number | null>(null);
@@ -18,7 +20,7 @@ function useToday() {
 }
 
 function Weather() {
-  const { settings } = useSiteData();
+  const { settings, lang } = useSiteData();
   const [temp, setTemp] = useState<number | null>(null);
   useEffect(() => {
     if (!settings.showWeather) return;
@@ -52,13 +54,14 @@ function Weather() {
   return (
     <span className="inline-flex items-center gap-1">
       <CloudSun className="h-3.5 w-3.5 text-brand" aria-hidden />
-      {settings.weatherCity} {bn(temp)}°সে.
+      {settings.weatherCity} {lang === 'bn' ? `${bn(temp)}°সে.` : `${temp}°C`}
     </span>
   );
 }
 
 export default function Header() {
-  const { settings, categories } = useSiteData();
+  const { settings, categories, lang } = useSiteData();
+  const t = useT();
   const now = useToday();
   const pathname = usePathname();
   const router = useRouter();
@@ -119,11 +122,17 @@ export default function Header() {
           <div className="flex items-center gap-3" suppressHydrationWarning>
             {now ? (
               <>
-                <span>{formatBnDate(now, false, true)}</span>
-                <span className="text-line-2">|</span>
-                <span>{banglaCalendarDate(now)}</span>
-                <span className="text-line-2">|</span>
-                <span className="font-[system-ui]">{formatEnDate(now)}</span>
+                {lang === 'en' ? (
+                  <span>{formatEnDate(now)}</span>
+                ) : (
+                  <>
+                    <span>{formatBnDate(now, false, true)}</span>
+                    <span className="text-line-2">|</span>
+                    <span>{banglaCalendarDate(now)}</span>
+                    <span className="text-line-2">|</span>
+                    <span className="font-[system-ui]">{formatEnDate(now)}</span>
+                  </>
+                )}
               </>
             ) : (
               <span className="inline-block h-3 w-72 rounded skeleton" />
@@ -133,17 +142,10 @@ export default function Header() {
             <Weather />
             {settings.epaperUrl && (
               <a href={settings.epaperUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-1 hover:text-brand">
-                <Newspaper className="h-3.5 w-3.5" aria-hidden /> ই-পেপার
+                <Newspaper className="h-3.5 w-3.5" aria-hidden /> <Tx>ই-পেপার</Tx>
               </a>
             )}
-            {settings.englishUrl && (
-              <a href={settings.englishUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-1 hover:text-brand">
-                <Globe2 className="h-3.5 w-3.5" aria-hidden /> English
-              </a>
-            )}
-            <Link href="/admin" prefetch={false} className="inline-flex items-center gap-1 hover:text-brand">
-              <User className="h-3.5 w-3.5" aria-hidden /> লগইন
-            </Link>
+            <LangSwitch />
           </div>
         </div>
       </div>
@@ -154,12 +156,12 @@ export default function Header() {
           <button
             onClick={() => setDrawer(true)}
             className="no-print -ml-1 inline-flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-soft"
-            aria-label="মেনু খুলুন"
+            aria-label={t('মেনু খুলুন')}
           >
             <Menu className="h-6 w-6" />
           </button>
 
-          <Link href="/" className="flex flex-col items-center justify-self-center leading-none" aria-label={`${settings.siteNameEn} — প্রচ্ছদ`}>
+          <Link href="/" className="flex flex-col items-center justify-self-center leading-none" aria-label={`${settings.siteNameEn} — ${t('প্রচ্ছদ')}`}>
             <span className="flex items-center gap-2 md:gap-3">
               <img
                 src={settings.logoUrl || '/logo-header.png'}
@@ -180,21 +182,22 @@ export default function Header() {
           <div className="no-print flex items-center gap-0.5 md:gap-1">
             <div className="hidden items-center gap-1 lg:flex">
               <Link href="/video" className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-sm text-ink-2 hover:bg-soft hover:text-brand">
-                <PlayCircle className="h-4 w-4" aria-hidden /> ভিডিও
+                <PlayCircle className="h-4 w-4" aria-hidden /> <Tx>ভিডিও</Tx>
               </Link>
               {settings.liveUrl ? (
                 <a href={settings.liveUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-sm text-ink-2 hover:bg-soft hover:text-brand">
-                  <Radio className="h-4 w-4 text-breaking" aria-hidden /> লাইভ
+                  <Radio className="h-4 w-4 text-breaking" aria-hidden /> <Tx>লাইভ</Tx>
                 </a>
               ) : null}
               <Link href="/photo" className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-sm text-ink-2 hover:bg-soft hover:text-brand">
-                <Camera className="h-4 w-4" aria-hidden /> ছবি
+                <Camera className="h-4 w-4" aria-hidden /> <Tx>ছবি</Tx>
               </Link>
             </div>
+            <LangSwitch className="rounded-full px-2 py-1.5 text-[13px] text-ink-2 md:hidden" />
             <button
               onClick={() => setSearchOpen((v) => !v)}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-soft"
-              aria-label="অনুসন্ধান"
+              aria-label={t('অনুসন্ধান')}
               aria-expanded={searchOpen}
             >
               {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
@@ -211,12 +214,12 @@ export default function Header() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 type="search"
-                placeholder="খবর, বিষয় বা প্রতিবেদক খুঁজুন…"
+                placeholder={t('খবর, বিষয় বা প্রতিবেদক খুঁজুন…')}
                 className="h-11 flex-1 border-0 bg-transparent text-base outline-none placeholder:text-faint"
-                aria-label="অনুসন্ধান"
+                aria-label={t('অনুসন্ধান')}
               />
               <button type="submit" className="h-10 rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-dark">
-                খুঁজুন
+                <Tx>খুঁজুন</Tx>
               </button>
             </form>
           </div>
@@ -224,15 +227,15 @@ export default function Header() {
       </div>
 
       {/* ── Section nav (sticky) ── */}
-      <nav className="no-print sticky top-0 z-40 border-y border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85" aria-label="বিভাগসমূহ">
+      <nav className="no-print sticky top-0 z-40 border-y border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85" aria-label={t('বিভাগসমূহ')}>
         <div className="mx-auto flex max-w-[1240px] items-center px-1 md:px-4 lg:px-6">
-          <ul className="no-scrollbar flex flex-1 items-center overflow-x-auto whitespace-nowrap md:justify-center">
+          <ul className="no-scrollbar flex flex-1 items-center overflow-x-auto whitespace-nowrap justify-center-safe">
             <li>
               <Link
                 href="/latest"
                 className={`relative block px-3 py-3 text-[15px] font-semibold md:text-base ${isActive('/latest') ? 'text-brand' : 'text-breaking'}`}
               >
-                সর্বশেষ
+                <Tx>সর্বশেষ</Tx>
               </Link>
             </li>
             {navCats.map((c) => {
@@ -265,7 +268,7 @@ export default function Header() {
         className={`no-print fixed inset-y-0 left-0 z-[61] flex w-[86%] max-w-[360px] flex-col bg-white shadow-xl transition-transform duration-300 ${
           drawer ? 'translate-x-0' : '-translate-x-full'
         }`}
-        aria-label="প্রধান মেনু"
+        aria-label={t('প্রধান মেনু')}
         aria-hidden={!drawer}
         inert={!drawer ? true : undefined}
       >
@@ -273,7 +276,7 @@ export default function Header() {
           <span className="font-head text-xl font-bold">
             CORi<span className="text-brand">ZON</span>24
           </span>
-          <button onClick={() => setDrawer(false)} className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-soft" aria-label="মেনু বন্ধ করুন">
+          <button onClick={() => setDrawer(false)} className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-soft" aria-label={t('মেনু বন্ধ করুন')}>
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -284,52 +287,45 @@ export default function Header() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               type="search"
-              placeholder="অনুসন্ধান করুন"
+              placeholder={t('অনুসন্ধান করুন')}
               className="h-10 flex-1 bg-transparent text-[15px] outline-none"
-              aria-label="অনুসন্ধান"
+              aria-label={t('অনুসন্ধান')}
             />
           </div>
         </form>
         <div className="flex-1 overflow-y-auto overscroll-contain px-2 py-2">
           <div className="grid grid-cols-3 gap-2 px-2 pb-3">
             <Link href="/video" className="flex flex-col items-center gap-1 rounded-lg bg-soft py-3 text-sm font-medium">
-              <PlayCircle className="h-5 w-5 text-brand" /> ভিডিও
+              <PlayCircle className="h-5 w-5 text-brand" /> <Tx>ভিডিও</Tx>
             </Link>
             <Link href="/photo" className="flex flex-col items-center gap-1 rounded-lg bg-soft py-3 text-sm font-medium">
-              <Camera className="h-5 w-5 text-brand" /> ছবি
+              <Camera className="h-5 w-5 text-brand" /> <Tx>ছবি</Tx>
             </Link>
             {settings.liveUrl ? (
               <a href={settings.liveUrl} target="_blank" rel="noopener" className="flex flex-col items-center gap-1 rounded-lg bg-soft py-3 text-sm font-medium">
-                <Radio className="h-5 w-5 text-breaking" /> লাইভ
+                <Radio className="h-5 w-5 text-breaking" /> <Tx>লাইভ</Tx>
               </a>
             ) : (
               <Link href="/latest" className="flex flex-col items-center gap-1 rounded-lg bg-soft py-3 text-sm font-medium">
-                <Radio className="h-5 w-5 text-breaking" /> সর্বশেষ
+                <Radio className="h-5 w-5 text-breaking" /> <Tx>সর্বশেষ</Tx>
               </Link>
             )}
           </div>
           <ul className="divide-y divide-line">
-            <DrawerLink href="/" label="প্রচ্ছদ" />
-            <DrawerLink href="/latest" label="সর্বশেষ" />
+            <DrawerLink href="/" label={t('প্রচ্ছদ')} />
+            <DrawerLink href="/latest" label={t('সর্বশেষ')} />
             {categories.map((c) => (
               <DrawerLink key={c.slug} href={`/category/${c.slug}`} label={c.nameBn} />
             ))}
-            <DrawerLink href="/local" label="জেলা-উপজেলার খবর" />
+            <DrawerLink href="/local" label={t('জেলা-উপজেলার খবর')} />
           </ul>
           <div className="mt-4 flex flex-wrap gap-2 px-2 pb-6 text-sm">
             {settings.epaperUrl && (
               <a href={settings.epaperUrl} className="rounded-full border border-line px-3 py-1.5" target="_blank" rel="noopener">
-                ই-পেপার
+                <Tx>ই-পেপার</Tx>
               </a>
             )}
-            {settings.englishUrl && (
-              <a href={settings.englishUrl} className="rounded-full border border-line px-3 py-1.5" target="_blank" rel="noopener">
-                English
-              </a>
-            )}
-            <Link href="/admin" prefetch={false} className="rounded-full border border-line px-3 py-1.5">
-              লগইন
-            </Link>
+            <LangSwitch className="rounded-full border border-line px-3 py-1.5" />
           </div>
         </div>
       </aside>

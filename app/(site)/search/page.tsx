@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
-import { getSiteData, listLatest } from '../../../src/lib/firestoreServer';
+import { listLatest } from '../../../src/lib/firestoreServer';
 import Listing, { PAGE_SIZE, pageFromParam } from '../../../src/components/site/Listing';
 import SearchBox from '../../../src/components/site/SearchBox';
 import { bn } from '../../../src/lib/bangla';
+import { getSite, localizeAll } from '../../../src/lib/lang';
 
 export const metadata: Metadata = {
   title: 'অনুসন্ধান',
@@ -13,7 +14,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const q = (sp.q || '').trim().slice(0, 100);
   const page = pageFromParam(sp.page);
-  const [data, all] = await Promise.all([getSiteData(), listLatest(500)]);
+  const [data, all] = await Promise.all([getSite(), listLatest(500)]);
 
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
   const scored = terms.length
@@ -42,8 +43,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   return (
     <Listing
       title={q ? `“${q}”` : 'অনুসন্ধান'}
-      description={q ? `${bn(scored.length)}টি ফলাফল পাওয়া গেছে` : 'খবর, বিষয়, প্রতিবেদক বা এলাকার নাম লিখে খুঁজুন'}
-      items={items.slice(0, PAGE_SIZE)}
+      description={q ? (data.lang === 'en' ? `${scored.length} results found` : `${bn(scored.length)}টি ফলাফল পাওয়া গেছে`) : 'খবর, বিষয়, প্রতিবেদক বা এলাকার নাম লিখে খুঁজুন'}
+      items={localizeAll(items.slice(0, PAGE_SIZE), data.lang)}
       hasNext={items.length > PAGE_SIZE}
       page={page}
       baseHref={`/search?q=${encodeURIComponent(q)}`}

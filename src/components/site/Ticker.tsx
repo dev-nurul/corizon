@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useSiteData } from './SiteProvider';
+import { useSiteData, useT } from './SiteProvider';
 
 export interface TickerHeadline {
   id: string;
@@ -14,6 +14,7 @@ export interface TickerHeadline {
 /** Slim breaking-news bar. Scroll or manual mode is chosen in admin. */
 export default function Ticker({ articleItems }: { articleItems: TickerHeadline[] }) {
   const { settings } = useSiteData();
+  const t = useT();
   const [now, setNow] = useState(0);
   useEffect(() => setNow(Date.now()), []);
 
@@ -40,7 +41,7 @@ export default function Ticker({ articleItems }: { articleItems: TickerHeadline[
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-60 motion-reduce:animate-none" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
       </span>
-      {settings.tickerLabel || 'ব্রেকিং'}
+      {settings.tickerLabel || t('ব্রেকিং')}
     </span>
   );
 
@@ -56,7 +57,7 @@ export default function Ticker({ articleItems }: { articleItems: TickerHeadline[
   if (settings.tickerMode === 'manual') {
     const it = items[idx % items.length];
     return (
-      <div className="no-print border-b border-line bg-white" role="region" aria-label="ব্রেকিং নিউজ">
+      <div className="no-print border-b border-line bg-white" role="region" aria-label={t('ব্রেকিং নিউজ')}>
         <div className="mx-auto flex h-10 max-w-[1240px] items-stretch md:px-4 lg:px-6">
           {label}
           <div className="flex min-w-0 flex-1 items-center px-3 text-[15px] font-medium text-ink" aria-live="polite">
@@ -66,10 +67,10 @@ export default function Ticker({ articleItems }: { articleItems: TickerHeadline[
           </div>
           {items.length > 1 && (
             <div className="flex items-center gap-0.5 pr-2">
-              <button className="rounded p-1.5 text-muted hover:bg-soft" aria-label="আগের" onClick={() => setIdx((i) => (i - 1 + items.length) % items.length)}>
+              <button className="rounded p-1.5 text-muted hover:bg-soft" aria-label={t('আগের')} onClick={() => setIdx((i) => (i - 1 + items.length) % items.length)}>
                 <ChevronLeft className="h-4 w-4" />
               </button>
-              <button className="rounded p-1.5 text-muted hover:bg-soft" aria-label="পরের" onClick={() => setIdx((i) => (i + 1) % items.length)}>
+              <button className="rounded p-1.5 text-muted hover:bg-soft" aria-label={t('পরের')} onClick={() => setIdx((i) => (i + 1) % items.length)}>
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
@@ -92,7 +93,7 @@ export default function Ticker({ articleItems }: { articleItems: TickerHeadline[
   );
 
   return (
-    <div className="no-print border-b border-line bg-white" role="region" aria-label="ব্রেকিং নিউজ">
+    <div className="no-print border-b border-line bg-white" role="region" aria-label={t('ব্রেকিং নিউজ')}>
       <div className="mx-auto flex h-10 max-w-[1240px] items-stretch md:px-4 lg:px-6">
         {label}
         <div className="ticker-wrap relative flex min-w-0 flex-1 items-center overflow-hidden text-[15px] font-medium text-ink">

@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Facebook, Youtube, Twitter, Instagram, Linkedin, Mail, Phone, MapPin, Rss } from 'lucide-react';
 import type { SiteData } from '../../types';
-import { bn } from '../../lib/bangla';
+import { Tx, N } from './SiteProvider';
 
 export default function Footer({ data }: { data: SiteData }) {
   const { settings: s, categories, pages } = data;
@@ -52,7 +52,7 @@ export default function Footer({ data }: { data: SiteData }) {
         </div>
 
         <div className="md:col-span-5">
-          <h2 className="mb-3 text-[13px] font-semibold uppercase tracking-wider text-white">বিভাগ</h2>
+          <h2 className="mb-3 text-[13px] font-semibold uppercase tracking-wider text-white"><Tx>বিভাগ</Tx></h2>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-[15px] sm:grid-cols-3">
             {categories.map((c) => (
               <li key={c.slug}>
@@ -62,23 +62,23 @@ export default function Footer({ data }: { data: SiteData }) {
               </li>
             ))}
             <li>
-              <Link href="/video" className="hover:text-white">ভিডিও</Link>
+              <Link href="/video" className="hover:text-white"><Tx>ভিডিও</Tx></Link>
             </li>
             <li>
-              <Link href="/photo" className="hover:text-white">ছবি</Link>
+              <Link href="/photo" className="hover:text-white"><Tx>ছবি</Tx></Link>
             </li>
             <li>
-              <Link href="/local" className="hover:text-white">জেলার খবর</Link>
+              <Link href="/local" className="hover:text-white"><Tx>জেলার খবর</Tx></Link>
             </li>
           </ul>
         </div>
 
         <div className="text-[14px] md:col-span-3">
-          <h2 className="mb-3 text-[13px] font-semibold uppercase tracking-wider text-white">যোগাযোগ</h2>
+          <h2 className="mb-3 text-[13px] font-semibold uppercase tracking-wider text-white"><Tx>যোগাযোগ</Tx></h2>
           <ul className="space-y-2.5">
             {s.editorName && (
               <li>
-                <span className="text-[#8f8f8f]">সম্পাদক ও প্রকাশক:</span> <span className="text-white">{s.editorName}</span>
+                <span className="text-[#8f8f8f]"><Tx>সম্পাদক ও প্রকাশক:</Tx></span> <span className="text-white">{s.editorName}</span>
               </li>
             )}
             {s.address && (
@@ -102,7 +102,7 @@ export default function Footer({ data }: { data: SiteData }) {
               <li className="flex gap-2">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                 <span>
-                  বিজ্ঞাপন: <a href={`mailto:${s.adEmail}`} className="hover:text-white">{s.adEmail}</a>
+                  <Tx>বিজ্ঞাপন:</Tx> <a href={`mailto:${s.adEmail}`} className="hover:text-white">{s.adEmail}</a>
                 </span>
               </li>
             )}
@@ -113,7 +113,7 @@ export default function Footer({ data }: { data: SiteData }) {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-[1240px] flex-col gap-3 px-4 py-5 text-[13px] text-[#8f8f8f] md:flex-row md:items-center md:justify-between lg:px-6">
           <p>
-            {s.copyright} {s.since ? `· প্রতিষ্ঠা ${bn(s.since)}` : ''} · {bn(year)}
+            {s.copyright}{s.since ? <> · <Tx>প্রতিষ্ঠা</Tx> <N>{s.since}</N></> : null} · <N>{year}</N>
           </p>
           {footerPages.length > 0 && (
             <ul className="flex flex-wrap gap-x-4 gap-y-1">

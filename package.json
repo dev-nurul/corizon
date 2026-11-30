@@ -7,7 +7,9 @@
     "dev": "next dev --port 3000 -H 0.0.0.0",
     "build": "next build",
     "start": "next start",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "db:backup": "node scripts/db.mjs backup",
+    "db:restore": "node scripts/db.mjs restore"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -24,6 +26,7 @@
     "@types/react": "^19.0.1",
     "@types/react-dom": "^19.0.1",
     "autoprefixer": "^10.4.21",
+    "firebase-admin": "^12.7.0",
     "tailwindcss": "^4.1.14",
     "typescript": "~5.8.2"
   }

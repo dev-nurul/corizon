@@ -27,6 +27,10 @@ export interface NewsArticle {
   summary: string;
   /** Markdown body. */
   content: string;
+  /** Optional English version (shown when a reader switches to English). */
+  titleEn: string;
+  summaryEn: string;
+  contentEn: string;
   /** Category slug (e.g. "bangladesh"). Legacy English names are normalised. */
   category: string;
   tags: string[];
@@ -257,6 +261,7 @@ export interface AdminUser {
 }
 
 export interface SiteData {
+  lang: 'bn' | 'en';
   settings: SiteSettings;
   categories: CategoryDef[];
   ads: Ad[];

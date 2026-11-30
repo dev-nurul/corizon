@@ -1,16 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { timeAgo } from '../../lib/bangla';
+import { timeAgoL } from '../../lib/i18n';
+import { useLang } from './SiteProvider';
 
-/** Renders relative Bangla time; refreshes on the client so cached pages stay accurate. */
+/** Relative time in the reader's language; refreshes on the client so cached pages stay accurate. */
 export default function TimeAgo({ ms, className = '' }: { ms: number; className?: string }) {
-  const [text, setText] = useState(() => timeAgo(ms));
+  const lang = useLang();
+  const [text, setText] = useState(() => timeAgoL(lang, ms));
   useEffect(() => {
-    setText(timeAgo(ms));
-    const t = setInterval(() => setText(timeAgo(ms)), 60_000);
+    setText(timeAgoL(lang, ms));
+    const t = setInterval(() => setText(timeAgoL(lang, ms)), 60_000);
     return () => clearInterval(t);
-  }, [ms]);
+  }, [ms, lang]);
   if (!ms) return null;
   return (
     <time dateTime={new Date(ms).toISOString()} className={className} suppressHydrationWarning>
