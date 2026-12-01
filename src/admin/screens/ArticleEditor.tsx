@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, Save, Send, Eye, Bold, Italic, Heading2, Heading3, Quote, List, ListOrdered, Link2, ImagePlus, Youtube,
-  Minus, Trash2, Plus, X, Loader2, Languages, Crown, Star, Zap, Pin, Award, ExternalLink, Search as SearchIcon, GripVertical,
+  Minus, Trash2, Plus, X, Loader2, Languages, Frame, Crown, Star, Zap, Pin, Award, ExternalLink, Search as SearchIcon, GripVertical,
 } from 'lucide-react';
 import { useAdmin } from '../AdminApp';
 import { Badge, Button, Card, Field, MediaInput, Toggle, fromLocalInput, toLocalInput, useUI } from '../ui';
@@ -296,6 +296,9 @@ export default function ArticleEditor({ id }: { id: string | null }) {
             <div className="flex items-center justify-between border-t border-[#f0f0f0] pt-3 text-[13px]">
               <a href={`/news/${a.id}`} target="_blank" className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
                 <ExternalLink className="h-3.5 w-3.5" /> সাইটে দেখুন
+              </a>
+              <a href={`#/photocard/${a.id}`} className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
+                <Frame className="h-3.5 w-3.5" /> ফটো কার্ড
               </a>
               <button onClick={remove} className="inline-flex items-center gap-1 text-[#c62828] hover:underline">
                 <Trash2 className="h-3.5 w-3.5" /> মুছুন

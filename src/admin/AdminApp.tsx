@@ -4,7 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, type User } from 'firebase/auth';
 import {
   LayoutDashboard, Newspaper, PlusCircle, Home, Zap, Megaphone, FolderTree, Users2, Image as ImageIcon, FileText,
-  Settings, ShieldCheck, Wrench, LogOut, Menu, X, ExternalLink, Loader2, Lock, Mail, Eye, EyeOff,
+  Settings, ShieldCheck, Wrench, Frame, LogOut, Menu, X, ExternalLink, Loader2, Lock, Mail, Eye, EyeOff,
 } from 'lucide-react';
 import { auth } from '../firebase';
 import type { Ad, CategoryDef, NewsArticle, Reporter, SiteSettings } from '../types';
@@ -25,6 +25,7 @@ import PagesScreen from './screens/Pages';
 import SettingsScreen from './screens/Settings';
 import UsersScreen from './screens/Users';
 import ToolsScreen from './screens/Tools';
+import PhotoCardScreen from './screens/PhotoCard';
 
 // ── Shared admin store ───────────────────────────────────────────────────────
 interface AdminStore {
@@ -55,6 +56,7 @@ const NAV: { route: string; label: string; icon: React.ComponentType<{ className
   { route: 'articles/new', label: 'নতুন সংবাদ', icon: PlusCircle },
   { route: 'homepage', label: 'প্রচ্ছদ সাজান', icon: Home },
   { route: 'breaking', label: 'ব্রেকিং নিউজ', icon: Zap },
+  { route: 'photocard', label: 'ফটো কার্ড', icon: Frame },
   { route: 'media', label: 'মিডিয়া লাইব্রেরি', icon: ImageIcon },
   { route: 'ads', label: 'বিজ্ঞাপন', icon: Megaphone, adminOnly: true, group: 'ব্যবস্থাপনা' },
   { route: 'categories', label: 'বিভাগ', icon: FolderTree, adminOnly: true },
@@ -267,6 +269,7 @@ function Shell({ user, role }: { user: User; role: 'admin' | 'editor' }) {
   else if (base === 'homepage') screen = <HomepageScreen />;
   else if (base === 'breaking') screen = <BreakingScreen />;
   else if (base === 'media') screen = <MediaScreen />;
+  else if (base === 'photocard') screen = <PhotoCardScreen key={route} articleId={route.split('/')[1]} />;
   else if (base === 'reporters') screen = <ReportersScreen />;
   else if (role === 'admin' && base === 'ads') screen = <AdsScreen />;
   else if (role === 'admin' && base === 'categories') screen = <CategoriesScreen />;
