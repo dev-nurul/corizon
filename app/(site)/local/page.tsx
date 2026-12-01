@@ -30,7 +30,7 @@ export default async function LocalPage({ searchParams }: { searchParams: Promis
   if (upazila) items = await listByField('upazila', upazila, PAGE_SIZE + 1, offset);
   else if (district) items = await listByField('district', district, PAGE_SIZE + 1, offset);
   else {
-    const all = await listLatest(400);
+    const all = await listLatest(1000);
     items = all.filter((a) => a.district || a.category === 'saradesh').slice(offset, offset + PAGE_SIZE + 1);
   }
 

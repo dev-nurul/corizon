@@ -4,8 +4,10 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null && request.auth.token.email != null; }
     function email() { return request.auth.token.email.lower(); }
-    // Keep in sync with NEXT_PUBLIC_SUPER_ADMINS
-    function isSuper() { return signedIn() && email() in ['mujhahid@corizon24.com']; }
+    // Admins are listed in the `admins` collection (admins/{email} with role 'admin' | 'editor'),
+    // so no personal email address is hard-coded in this public file. Bootstrap the first
+    // admin with the service account (see README / scripts), then manage the rest in Admin → ব্যবহারকারী.
+    function isSuper() { return false; }
     function staffDoc() { return /databases/$(database)/documents/admins/$(email()); }
     function isStaff() { return isSuper() || (signedIn() && exists(staffDoc())); }
     function isAdmin() { return isSuper() || (signedIn() && exists(staffDoc()) && get(staffDoc()).data.role == 'admin'); }

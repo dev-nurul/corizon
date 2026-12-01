@@ -14,7 +14,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const q = (sp.q || '').trim().slice(0, 100);
   const page = pageFromParam(sp.page);
-  const [data, all] = await Promise.all([getSite(), listLatest(500)]);
+  const [data, all] = await Promise.all([getSite(), listLatest(1000)]);
 
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
   const scored = terms.length

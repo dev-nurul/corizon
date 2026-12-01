@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "tsc --noEmit",
     "db:backup": "node scripts/db.mjs backup",
-    "db:restore": "node scripts/db.mjs restore"
+    "db:restore": "node scripts/db.mjs restore",
+    "db:rules": "node scripts/deploy-rules.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

@@ -1,7 +1,7 @@
 import 'server-only';
 import firebaseConfig from './firebaseConfig';
 
-export const SUPER_ADMINS = (process.env.NEXT_PUBLIC_SUPER_ADMINS || 'mujhahid@corizon24.com')
+export const SUPER_ADMINS = (process.env.NEXT_PUBLIC_SUPER_ADMINS || '')
   .split(',')
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
