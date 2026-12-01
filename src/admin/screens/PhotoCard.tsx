@@ -20,7 +20,8 @@ const YELLOW = '#ffe14a';
 interface CardState {
   title: string;
   photo: string;
-  yellowWords: number;
+  /** Indexes of the headline words shown in yellow (any words, not just the first ones). */
+  yellow: number[];
   credit: string;
   showCredit: boolean;
   dateText: string;
@@ -36,12 +37,13 @@ function todayBn(ms = Date.now()) {
   return `${day}  |  ${formatBnDate(ms)}`;
 }
 
-/** Default highlight: words before the first comma, else roughly the first half. */
-function defaultYellow(title: string) {
-  const words = title.trim().split(/\s+/).filter(Boolean);
+const splitWords = (title: string) => title.trim().split(/\s+/).filter(Boolean);
+
+/** Default highlight: the words up to the first comma (house style); none if there is no comma. */
+function defaultYellow(title: string): number[] {
+  const words = splitWords(title);
   const comma = words.findIndex((w) => /[,،]$/.test(w));
-  if (comma >= 0 && comma < words.length - 1) return comma + 1;
-  return Math.max(1, Math.ceil(words.length / 2));
+  return comma >= 0 && comma < words.length - 1 ? words.slice(0, comma + 1).map((_, i) => i) : [];
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -111,8 +113,9 @@ function drawGlobe(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: num
 }
 
 /** Wraps two-colour text (first N words yellow) into centred lines, shrinking to fit. */
-function layoutTitle(ctx: CanvasRenderingContext2D, title: string, yellowWords: number, font: string, maxW: number, maxH: number) {
-  const words = title.trim().split(/\s+/).filter(Boolean).map((w, i) => ({ w, yellow: i < yellowWords }));
+function layoutTitle(ctx: CanvasRenderingContext2D, title: string, yellow: number[], font: string, maxW: number, maxH: number) {
+  const set = new Set(yellow);
+  const words = splitWords(title).map((w, i) => ({ w, yellow: set.has(i) }));
   for (let size = 76; size >= 36; size -= 2) {
     ctx.font = `700 ${size}px ${font}`;
     const space = ctx.measureText(' ').width;
@@ -148,7 +151,7 @@ export default function PhotoCardScreen({ articleId }: { articleId?: string }) {
   const blank: CardState = {
     title: '',
     photo: '',
-    yellowWords: 1,
+    yellow: [],
     credit: 'ছবি সংগৃহীত',
     showCredit: true,
     dateText: todayBn(),
@@ -166,7 +169,7 @@ export default function PhotoCardScreen({ articleId }: { articleId?: string }) {
       ...p,
       title: a.title,
       photo: a.imageUrl,
-      yellowWords: defaultYellow(a.title),
+      yellow: defaultYellow(a.title),
       credit: a.imageCredit ? `ছবি: ${a.imageCredit}` : 'ছবি সংগৃহীত',
       focusY: 40,
       zoom: 100,
@@ -278,7 +281,7 @@ export default function PhotoCardScreen({ articleId }: { articleId?: string }) {
 
     // Title
     if (c.title.trim()) {
-      const { lines, lineH, space } = layoutTitle(ctx, c.title, c.yellowWords, fontFamily, W - 120, panelH - 70);
+      const { lines, lineH, space } = layoutTitle(ctx, c.title, c.yellow, fontFamily, W - 120, panelH - 70);
       const blockH = lines.length * lineH;
       let y = top + (panelH - blockH) / 2 + lineH / 2;
       ctx.textBaseline = 'middle';
@@ -366,7 +369,9 @@ export default function PhotoCardScreen({ articleId }: { articleId?: string }) {
     }
   };
 
-  const words = c.title.trim().split(/\s+/).filter(Boolean);
+  const words = splitWords(c.title);
+  const yellowSet = new Set(c.yellow);
+  const toggleWord = (i: number) => set('yellow', yellowSet.has(i) ? c.yellow.filter((x) => x !== i) : [...c.yellow, i]);
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator;
 
   return (
@@ -421,23 +426,30 @@ export default function PhotoCardScreen({ articleId }: { articleId?: string }) {
                 value={c.title}
                 onChange={(e) => {
                   const t = e.target.value.replace(/\n/g, ' ');
-                  setC((p) => ({ ...p, title: t, yellowWords: Math.min(Math.max(1, p.yellowWords), Math.max(1, t.trim().split(/\s+/).length)) }));
+                  setC((p) => ({ ...p, title: t, yellow: defaultYellow(t) }));
                 }}
                 placeholder="কার্ডের শিরোনাম লিখুন"
               />
               {words.length > 0 && (
-                <Field label="হলুদ অংশ — শব্দে ক্লিক করে কোথায় শেষ হবে বাছুন">
+                <Field label="হলুদ শব্দ — যে শব্দে ক্লিক করবেন সেটি হলুদ/সাদা হবে">
                   <div className="flex flex-wrap gap-1 rounded-lg bg-[#7e141a] p-2">
                     {words.map((w, i) => (
                       <button
                         key={i}
                         type="button"
-                        onClick={() => set('yellowWords', i + 1)}
-                        className={`rounded px-1.5 py-0.5 font-head text-[15px] font-semibold ${i < c.yellowWords ? 'text-[#ffe14a]' : 'text-white'} hover:bg-white/10`}
+                        aria-pressed={yellowSet.has(i)}
+                        onClick={() => toggleWord(i)}
+                        className={`rounded px-1.5 py-0.5 font-head text-[15px] font-semibold ${yellowSet.has(i) ? 'bg-white/10 text-[#ffe14a]' : 'text-white'} hover:bg-white/15`}
                       >
                         {w}
                       </button>
                     ))}
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    <Button size="sm" onClick={() => set('yellow', [words.length - 1])}>শুধু শেষ শব্দ</Button>
+                    <Button size="sm" onClick={() => set('yellow', [0])}>শুধু প্রথম শব্দ</Button>
+                    <Button size="sm" onClick={() => set('yellow', words.map((_, i) => i))}>সব হলুদ</Button>
+                    <Button size="sm" onClick={() => set('yellow', [])}>সব সাদা</Button>
                   </div>
                 </Field>
               )}
