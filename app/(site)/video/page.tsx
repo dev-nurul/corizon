@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default async function VideoPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const page = pageFromParam((await searchParams).page);
-  const items = localizeAll(await listByField('type', 'video', PAGE_SIZE + 1, (page - 1) * PAGE_SIZE), await getLang());
+  const items = await localizeAll(await listByField('type', 'video', PAGE_SIZE + 1, (page - 1) * PAGE_SIZE), await getLang());
   const list = items.slice(0, PAGE_SIZE);
   const [main, ...rest] = list;
 

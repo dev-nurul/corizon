@@ -31,6 +31,14 @@ export interface NewsArticle {
   titleEn: string;
   summaryEn: string;
   contentEn: string;
+  /** English byline / caption (machine-translated). */
+  authorEn: string;
+  imageCaptionEn: string;
+  /** true when the English fields were machine-translated (editor-written English is never overwritten). */
+  enAuto: boolean;
+  /** Hash of the Bangla title+summary / body the English was made from — re-translate when it changes. */
+  enSrc: string;
+  contentEnSrc: string;
   /** Category slug (e.g. "bangladesh"). Legacy English names are normalised. */
   category: string;
   tags: string[];

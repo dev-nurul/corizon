@@ -23,7 +23,7 @@ export default async function TagPage({ params, searchParams }: Props) {
     <Listing
       title={`#${tag}`}
       description="এই বিষয়ের সব খবর"
-      items={localizeAll(items.slice(0, PAGE_SIZE), data.lang)}
+      items={await localizeAll(items.slice(0, PAGE_SIZE), data.lang)}
       hasNext={items.length > PAGE_SIZE}
       page={page}
       baseHref={`/tag/${encodeURIComponent(tag)}`}

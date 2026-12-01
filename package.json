@@ -10,7 +10,8 @@
     "lint": "tsc --noEmit",
     "db:backup": "node scripts/db.mjs backup",
     "db:restore": "node scripts/db.mjs restore",
-    "db:rules": "node scripts/deploy-rules.mjs"
+    "db:rules": "node scripts/deploy-rules.mjs",
+    "translate:all": "node scripts/translate-all.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -19,7 +20,8 @@
     "motion": "^12.23.24",
     "next": "^15.5.4",
     "react": "^19.0.1",
-    "react-dom": "^19.0.1"
+    "react-dom": "^19.0.1",
+    "firebase-admin": "^12.7.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.14",
@@ -27,7 +29,6 @@
     "@types/react": "^19.0.1",
     "@types/react-dom": "^19.0.1",
     "autoprefixer": "^10.4.21",
-    "firebase-admin": "^12.7.0",
     "tailwindcss": "^4.1.14",
     "typescript": "~5.8.2"
   }

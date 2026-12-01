@@ -8,7 +8,7 @@ import { SITE_URL } from '../../../../src/lib/defaults';
 import { renderMarkdown, plainText } from '../../../../src/lib/markdown';
 import { readingTime } from '../../../../src/lib/bangla';
 import { formatDateL, num, tr } from '../../../../src/lib/i18n';
-import { getSite, localize, localizeAll } from '../../../../src/lib/lang';
+import { getLang, getSite, localizeArticle, localizeAll } from '../../../../src/lib/lang';
 import { img, srcSet, youtubeId } from '../../../../src/lib/image';
 import AdSlot from '../../../../src/components/site/AdSlot';
 import { GridCard, ListItem, SectionTitle, catName } from '../../../../src/components/site/Cards';
@@ -25,11 +25,12 @@ const abs = (u: string) => (u?.startsWith('http') ? u : `${SITE_URL}${u?.startsW
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const [a, data] = await Promise.all([getNewsById(decodeURIComponent(id)), getSiteData()]);
+  const [a, data, lang] = await Promise.all([getNewsById(decodeURIComponent(id)), getSiteData(), getLang()]);
   if (!a) return { title: 'সংবাদ পাওয়া যায়নি', robots: { index: false } };
+  const en = lang === 'en' && !!a.titleEn;
   const url = `${SITE_URL}/news/${a.id}`;
-  const title = a.seoTitle || a.title;
-  const description = a.seoDescription || a.summary || plainText(a.content, 160);
+  const title = en ? a.titleEn : a.seoTitle || a.title;
+  const description = en ? a.summaryEn || plainText(a.contentEn, 160) : a.seoDescription || a.summary || plainText(a.content, 160);
   const image = a.ogImage || a.imageUrl || data.settings.ogImage || '/logo.png';
   return {
     title,
@@ -62,9 +63,9 @@ export default async function ArticlePage({ params }: Props) {
 
   const [data, rawLatest, rawSameCat] = await Promise.all([getSite(), listLatest(40), listByCategory(raw.category, 12)]);
   const lang = data.lang;
-  const article = localize(raw, lang);
-  const latest = localizeAll(rawLatest, lang);
-  const sameCat = localizeAll(rawSameCat, lang);
+  const article = await localizeArticle(raw, lang);
+  const latest = await localizeAll(rawLatest, lang);
+  const sameCat = await localizeAll(rawSameCat, lang);
   const { categories, settings } = data;
   const cat = categories.find((c) => c.slug === article.category);
   const catLabel = cat?.nameBn || article.category;
@@ -197,7 +198,7 @@ export default async function ArticlePage({ params }: Props) {
                 {(article.imageCaption || article.imageCredit) && (
                   <figcaption className="mt-2 text-[14px] leading-relaxed text-muted">
                     {article.imageCaption}
-                    {article.imageCredit && <span className="text-faint"> · {tr(lang, 'ছবি:')} {article.imageCredit}</span>}
+                    {article.imageCredit && <span className="text-faint"> · {tr(lang, 'ছবি:')} {tr(lang, article.imageCredit)}</span>}
                   </figcaption>
                 )}
               </figure>
@@ -221,7 +222,7 @@ export default async function ArticlePage({ params }: Props) {
                     {(g.caption || g.credit) && (
                       <figcaption className="mt-2 text-[14px] text-muted">
                         {g.caption}
-                        {g.credit && <span className="text-faint"> · {tr(lang, 'ছবি:')} {g.credit}</span>}
+                        {g.credit && <span className="text-faint"> · {tr(lang, 'ছবি:')} {tr(lang, g.credit)}</span>}
                       </figcaption>
                     )}
                   </figure>

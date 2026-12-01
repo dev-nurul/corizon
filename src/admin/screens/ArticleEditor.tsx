@@ -3,11 +3,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, Save, Send, Eye, Bold, Italic, Heading2, Heading3, Quote, List, ListOrdered, Link2, ImagePlus, Youtube,
-  Minus, Trash2, Plus, X, Loader2, Crown, Star, Zap, Pin, Award, ExternalLink, Search as SearchIcon, GripVertical,
+  Minus, Trash2, Plus, X, Loader2, Languages, Crown, Star, Zap, Pin, Award, ExternalLink, Search as SearchIcon, GripVertical,
 } from 'lucide-react';
 import { useAdmin } from '../AdminApp';
 import { Badge, Button, Card, Field, MediaInput, Toggle, fromLocalInput, toLocalInput, useUI } from '../ui';
-import { bulkDelete, bulkUpdateArticles, getArticle, revalidate, saveArticle, uploadFile } from '../api';
+import { auth, bulkDelete, bulkUpdateArticles, getArticle, revalidate, saveArticle, uploadFile } from '../api';
 import type { GalleryImage, NewsArticle } from '../../types';
 import { blankArticle } from '../../lib/defaults';
 import { renderMarkdown } from '../../lib/markdown';
@@ -29,6 +29,30 @@ export default function ArticleEditor({ id }: { id: string | null }) {
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const imgInput = useRef<HTMLInputElement>(null);
   const [inserting, setInserting] = useState(false);
+  const [translating, setTranslating] = useState(false);
+
+  const autoTranslate = async () => {
+    if (!a) return;
+    if ((a.titleEn || a.contentEn) && !(await confirm({ title: 'ইংরেজি লেখা বদলে যাবে', body: 'বর্তমান ইংরেজি লেখার জায়গায় নতুন স্বয়ংক্রিয় অনুবাদ বসবে।', confirmText: 'অনুবাদ করুন' }))) return;
+    setTranslating(true);
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      const res = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ title: a.title, summary: a.summary, content: a.content }),
+      });
+      const j = await res.json();
+      if (!res.ok || !j.ok) throw new Error(j.error || 'অনুবাদ করা যায়নি');
+      // Reviewed in the editor → saved as editor-owned English (not auto-replaced later).
+      setA((p) => (p ? { ...p, titleEn: j.titleEn, summaryEn: j.summaryEn, contentEn: j.contentEn, enAuto: false, enSrc: '', contentEnSrc: '' } : p));
+      toast('অনুবাদ হয়েছে — দেখে প্রয়োজনে সংশোধন করুন, তারপর সংরক্ষণ করুন');
+    } catch (e: any) {
+      toast(e.message, 'error');
+    } finally {
+      setTranslating(false);
+    }
+  };
 
   // Load
   useEffect(() => {
@@ -549,19 +573,27 @@ export default function ArticleEditor({ id }: { id: string | null }) {
             )}
           </Card>
 
-          <Card title="English version (optional)">
+          <Card
+            title="English version"
+            actions={
+              <Button size="sm" icon={Languages} loading={translating} disabled={!a.title.trim()} onClick={autoTranslate}>
+                স্বয়ংক্রিয় অনুবাদ
+              </Button>
+            }
+          >
             <p className="mb-3 text-[13px] text-[#777]">
-              পাঠক সাইটে “English” বাছাই করলে এই লেখা দেখাবে। খালি থাকলে বাংলা লেখাই দেখাবে।
+              খালি রাখলে পাঠক “English” বাছাই করার পর সংবাদটি নিজে থেকে ইংরেজিতে অনুবাদ হয়ে দেখাবে। নিজে লিখলে বা
+              “স্বয়ংক্রিয় অনুবাদ” করে সংশোধন করলে আপনার লেখাটিই দেখাবে।
             </p>
             <div className="space-y-3">
               <Field label="English headline" count={a.titleEn.length} max={120}>
-                <input className="admin-input !text-[17px] !font-semibold" lang="en" value={a.titleEn} onChange={(e) => set('titleEn', e.target.value)} placeholder="Headline in English" />
+                <input className="admin-input !text-[17px] !font-semibold" lang="en" value={a.titleEn} onChange={(e) => setA((p) => (p ? { ...p, titleEn: e.target.value, enAuto: false, enSrc: '' } : p))} placeholder="Headline in English" />
               </Field>
               <Field label="English summary" count={a.summaryEn.length} max={300}>
-                <textarea rows={2} className="admin-input" lang="en" value={a.summaryEn} onChange={(e) => set('summaryEn', e.target.value)} />
+                <textarea rows={2} className="admin-input" lang="en" value={a.summaryEn} onChange={(e) => setA((p) => (p ? { ...p, summaryEn: e.target.value, enAuto: false, enSrc: '' } : p))} />
               </Field>
               <Field label="English story" hint="Same formatting as the Bangla body (## heading, **bold**, > quote, image/video lines).">
-                <textarea rows={10} className="admin-input !text-[15px] !leading-relaxed" lang="en" value={a.contentEn} onChange={(e) => set('contentEn', e.target.value)} />
+                <textarea rows={10} className="admin-input !text-[15px] !leading-relaxed" lang="en" value={a.contentEn} onChange={(e) => setA((p) => (p ? { ...p, contentEn: e.target.value, contentEnSrc: '' } : p))} />
               </Field>
             </div>
           </Card>

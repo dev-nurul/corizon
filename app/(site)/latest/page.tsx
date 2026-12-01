@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default async function LatestPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const page = pageFromParam((await searchParams).page);
   const [data, all] = await Promise.all([getSite(), listLatest(Math.min(1000, page * PAGE_SIZE + 1))]);
-  const items = localizeAll(all, data.lang).slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE + 1);
+  const items = await localizeAll(all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE + 1), data.lang);
   return (
     <Listing
       title="সর্বশেষ"

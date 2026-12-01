@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Save } from 'lucide-react';
+import { Save, Users2, KeyRound } from 'lucide-react';
 import { useAdmin } from '../AdminApp';
 import { Button, Card, Field, MediaInput, PageHeader, Toggle, useUI } from '../ui';
 import { revalidate, saveSettings } from '../api';
@@ -20,7 +20,7 @@ const GROUPS: { title: string; fields: [K, string, ('text' | 'textarea' | 'bool'
 ];
 
 export default function SettingsScreen() {
-  const { settings } = useAdmin();
+  const { settings, go } = useAdmin();
   const { toast } = useUI();
   const [s, setS] = useState<SiteSettings | null>(settings);
   const [busy, setBusy] = useState(false);
@@ -54,6 +54,18 @@ export default function SettingsScreen() {
   return (
     <div className="pb-16">
       <PageHeader title="সাইট সেটিংস" actions={<Button variant="primary" icon={Save} loading={busy} disabled={!dirty} onClick={save}>সংরক্ষণ</Button>} />
+      <button
+        type="button"
+        onClick={() => go('users')}
+        className="mb-5 flex w-full items-center gap-3 rounded-xl border border-[#e7e7e7] bg-white p-4 text-left hover:border-brand"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand"><Users2 className="h-5 w-5" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">অ্যাডমিন, এডিটর ও পাসওয়ার্ড</span>
+          <span className="block text-[13px] text-[#777]">নতুন অ্যাডমিন/এডিটর যোগ করুন, কারও পাসওয়ার্ড সেট করুন বা নিজের পাসওয়ার্ড বদলান</span>
+        </span>
+        <KeyRound className="h-5 w-5 text-[#bbb]" />
+      </button>
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="লোগো ও সোশ্যাল শেয়ার ছবি">
           <div className="grid gap-3 sm:grid-cols-2">

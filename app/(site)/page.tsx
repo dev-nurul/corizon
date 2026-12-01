@@ -24,7 +24,7 @@ const Wrap = ({ children, className = '' }: { children: React.ReactNode; classNa
 
 export default async function HomePage() {
   const [data, rawLatest] = await Promise.all([getSite(), listLatest(150)]);
-  const latest = localizeAll(rawLatest, data.lang);
+  const latest = await localizeAll(rawLatest, data.lang);
   const { settings, categories } = data;
   const sections = settings.homeSections.filter((s) => s.enabled);
   const { lead, top, used } = pickLead(latest.filter((a) => a.type !== 'video' || a.lead), settings);
@@ -49,7 +49,7 @@ export default async function HomePage() {
     catNeeds.map(async (s) => {
       const need = s.count || 5;
       const inMem = latest.filter((a) => a.category === s.category);
-      catLists.set(s.category!, inMem.length >= need ? inMem : localizeAll(await listByCategory(s.category!, need + 2), data.lang));
+      catLists.set(s.category!, inMem.length >= need ? inMem : await localizeAll(await listByCategory(s.category!, need + 2), data.lang));
     }),
   );
 

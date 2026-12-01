@@ -44,7 +44,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     <Listing
       title={q ? `“${q}”` : 'অনুসন্ধান'}
       description={q ? (data.lang === 'en' ? `${scored.length} results found` : `${bn(scored.length)}টি ফলাফল পাওয়া গেছে`) : 'খবর, বিষয়, প্রতিবেদক বা এলাকার নাম লিখে খুঁজুন'}
-      items={localizeAll(items.slice(0, PAGE_SIZE), data.lang)}
+      items={await localizeAll(items.slice(0, PAGE_SIZE), data.lang)}
       hasNext={items.length > PAGE_SIZE}
       page={page}
       baseHref={`/search?q=${encodeURIComponent(q)}`}

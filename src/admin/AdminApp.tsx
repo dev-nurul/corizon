@@ -61,7 +61,7 @@ const NAV: { route: string; label: string; icon: React.ComponentType<{ className
   { route: 'reporters', label: 'প্রতিবেদক', icon: Users2 },
   { route: 'pages', label: 'স্ট্যাটিক পাতা', icon: FileText, adminOnly: true },
   { route: 'settings', label: 'সাইট সেটিংস', icon: Settings, adminOnly: true },
-  { route: 'users', label: 'ব্যবহারকারী', icon: ShieldCheck, adminOnly: true },
+  { route: 'users', label: 'ব্যবহারকারী ও পাসওয়ার্ড', icon: ShieldCheck, adminOnly: true },
   { route: 'tools', label: 'টুলস ও ব্যাকআপ', icon: Wrench, adminOnly: true },
 ];
 

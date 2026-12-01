@@ -43,12 +43,12 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     <Listing
       title={cat.nameBn}
       description={cat.description}
-      items={localizeAll(items.slice(0, PAGE_SIZE), data.lang)}
+      items={await localizeAll(items.slice(0, PAGE_SIZE), data.lang)}
       hasNext={items.length > PAGE_SIZE}
       page={page}
       baseHref={`/category/${slug}`}
       categories={data.categories}
-      sideLatest={localizeAll(latest, data.lang).filter((a) => a.category !== slug).slice(0, 6)}
+      sideLatest={await localizeAll(latest.filter((a) => a.category !== slug).slice(0, 6), data.lang)}
       showCategory={false}
     />
   );

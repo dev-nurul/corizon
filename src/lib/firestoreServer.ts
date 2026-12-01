@@ -86,7 +86,7 @@ async function listCollection(collectionId: string, pageSize = 300): Promise<{ i
 
 // ── Article pool ─────────────────────────────────────────────────────────────
 const LIST_FIELDS = [
-  'title', 'summary', 'titleEn', 'summaryEn', 'category', 'tags', 'type', 'status', 'imageUrl', 'imageCaption', 'imageCredit',
+  'title', 'summary', 'titleEn', 'summaryEn', 'authorEn', 'enAuto', 'enSrc', 'category', 'tags', 'type', 'status', 'imageUrl', 'imageCaption', 'imageCredit',
   'videoUrl', 'author', 'authorDesignation', 'reporterId', 'district', 'upazila', 'publishedAt', 'createdAt',
   'updatedAt', 'views', 'likes', 'featured', 'breaking', 'lead', 'pinned', 'special', 'gallery',
 ];

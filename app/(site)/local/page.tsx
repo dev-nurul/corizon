@@ -43,7 +43,7 @@ export default async function LocalPage({ searchParams }: { searchParams: Promis
     <Listing
       title={place ? `${place}` : 'জেলা-উপজেলার খবর'}
       description={place ? `${place}-এর সর্বশেষ স্থানীয় খবর` : 'বিভাগ, জেলা ও উপজেলা অনুযায়ী খবর খুঁজুন'}
-      items={localizeAll(items.slice(0, PAGE_SIZE), data.lang)}
+      items={await localizeAll(items.slice(0, PAGE_SIZE), data.lang)}
       hasNext={items.length > PAGE_SIZE}
       page={page}
       baseHref={`/local${params.toString() ? `?${params}` : ''}`}

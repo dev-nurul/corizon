@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default async function PhotoPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const page = pageFromParam((await searchParams).page);
-  const items = localizeAll(await listByField('type', 'photo', PAGE_SIZE + 1, (page - 1) * PAGE_SIZE), await getLang());
+  const items = await localizeAll(await listByField('type', 'photo', PAGE_SIZE + 1, (page - 1) * PAGE_SIZE), await getLang());
   const list = items.slice(0, PAGE_SIZE);
   return (
     <div className="mx-auto max-w-[1240px] px-4 pt-6 lg:px-6">
